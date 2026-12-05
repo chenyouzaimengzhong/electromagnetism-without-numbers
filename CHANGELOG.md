@@ -1,4 +1,10 @@
-# 版本紀錄
+# Changelog · 版本紀錄
+
+## v1.1 (2026-12-05)
+
+- The English README is now the default (`README.md`); the Chinese README moved to `README_ZH.md`.
+- Added the GitHub Actions workflow (`.github/workflows/verify.yml`): builds the Lean project, scans for forbidden constructs, checks axiom dependencies, and runs the numerical checks.
+- 英文 README 改為預設（`README.md`），中文說明移到 `README_ZH.md`；新增 GitHub Actions 自動檢查。
 
 ## v1.0（2026-12-05）
 

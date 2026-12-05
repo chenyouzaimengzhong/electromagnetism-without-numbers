@@ -1,15 +1,15 @@
-# 論文
+# Paper
 
-## 第 1.0 版：不用數字的電磁學
+## Version 1.0: Electromagnetism without numbers
 
-- [中文版 PDF](electromagnetism-without-numbers-zh.pdf)（[LaTeX 原始檔](electromagnetism-without-numbers-zh.tex)）
 - [English PDF](electromagnetism-without-numbers-en.pdf) ([LaTeX source](electromagnetism-without-numbers-en.tex))
+- [中文版 PDF](electromagnetism-without-numbers-zh.pdf)（[LaTeX 原始檔](electromagnetism-without-numbers-zh.tex)）
 
-**本文延伸 Field 的計畫到古典電磁學，不是新的物理理論。** 電磁學部分的名目化在我們的檢索範圍內是新的；力學與時空部分是已知結果的重述，已逐一歸功。第 13 節說明 Lean 形式化的範圍：各結果在各自的層次上證明，尚未組合成單一的端到端定理。
+**This paper extends Field's programme to classical electromagnetism; it is not a new physical theory.** The nominalization of electromagnetism is, to our knowledge, new; the mechanical and spacetime parts restate known results with credit. Section 13 describes the scope of the Lean formalization: each result is proved at its own level, and the levels are not yet composed into one end-to-end theorem.
 
-## 編譯
+## Building
 
-`xelatex <檔名>.tex`（執行兩次；需要 Noto Serif CJK TC 字型）。
+`xelatex <file>.tex` (run twice; the Chinese version needs the Noto Serif CJK TC font).
 
 ```bibtex
 @misc{electromagnetismwithoutnumbers2026,
@@ -20,3 +20,7 @@
   url    = {https://github.com/chenyouzaimengzhong/electromagnetism-without-numbers}
 }
 ```
+
+## 中文說明
+
+本文把 Field 的計畫延伸到古典電磁學，不是新的物理理論。電磁學部分的名目化在我們的檢索範圍內是新的；力學與時空部分是已知結果的重述，已逐一歸功。編譯方式：`xelatex <檔名>.tex`（執行兩次；中文版需要 Noto Serif CJK TC 字型）。

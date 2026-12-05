@@ -1,0 +1,46 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lean:
+    name: Lean formalization
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan for forbidden constructs
+        working-directory: lean
+        run: |
+          if grep -nE '\bsorry\b|\badmit\b|^\s*axiom |native_decide|implemented_by|\bunsafe\b' *.lean; then
+            echo "Forbidden construct found"; exit 1
+          fi
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          use-mathlib-cache: true
+      - name: Check axiom dependencies
+        working-directory: lean
+        run: |
+          for f in *.lean; do lake env lean "$f"; done 2>&1 | tee axioms.log
+          if grep -q sorryAx axioms.log; then echo "A theorem depends on sorryAx"; exit 1; fi
+
+  python:
+    name: Numerical checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy
+      - name: Run all checks
+        working-directory: checks
+        run: |
+          for f in check_flux_representation.py check_em.py check_R2.py check_e3e4.py check_momentum.py check_duality.py check_mechanics.py check_mass.py check_galilean.py check_minkowski.py; do
+            echo "== $f"; python3 "$f"
+          done
