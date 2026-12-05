@@ -1,5 +1,12 @@
 # Changelog · 版本紀錄
 
+## v1.2 (2026-12-06)
+
+- Paper version 1.1: Proposition I no longer lists the Cauchy condition C as an independent axiom, because E1 implies C for the same flux (Lean: `E1_implies_small_boundary_condition`); C is independent only of the flux-measurement axioms.
+- Paper version 1.1: expansion of every model is now stated as a sufficient, not necessary, condition for semantic conservativeness (Lean: `missing_expansion_need_not_break_conservativity`); the Kraft–Pratt–Seidenberg failure is explained by a nominal sentence that characterizes a finite structure, not by inconsistency.
+- Research notes updated to version 1.5.
+- 論文第 1.1 版：命題 I 不再把 Cauchy 條件 C 列為獨立公理（E1 推出 C）；保守性的「每個模型都能擴充」改為充分條件而非必要條件。研究筆記更新為第 1.5 版。
+
 ## v1.1 (2026-12-05)
 
 - The English README is now the default (`README.md`); the Chinese README moved to `README_ZH.md`.

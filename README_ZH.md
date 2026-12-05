@@ -10,7 +10,7 @@
 
 ## 論文
 
-**[不用數字的電磁學：古典電動力學的 Field 式名目化，附機器驗證的證明](paper/)**（第 1.0 版，2026-12-05）：[中文 PDF](paper/electromagnetism-without-numbers-zh.pdf) · [English PDF](paper/electromagnetism-without-numbers-en.pdf)
+**[不用數字的電磁學：古典電動力學的 Field 式名目化，附機器驗證的證明](paper/)**（第 1.1 版，2026-12-06）：[中文 PDF](paper/electromagnetism-without-numbers-zh.pdf) · [English PDF](paper/electromagnetism-without-numbers-en.pdf)
 
 ## 背景
 
@@ -26,12 +26,12 @@ Field 在《Science Without Numbers》（1980）中證明，牛頓重力可以�
 | **定理 H**：真空構成關係 G = λ⋆F 用平面的「Hodge 夥伴」表達，只需要時空的因果（共形）結構 | 已證明；Lean 形式化（逐點版） |
 | **定理 L**：勞侖茲力 ma = qF(·,u) | 已證明；Lean 形式化 |
 | **定理 M、推論 M′**：場動量；電動力學的第三定律是「封閉超曲面上總動量通量為零」，且恰好在主動電荷等於被動電荷時成立 | 已證明；Lean 形式化（座標版） |
-| **定理 Z、D\*、命題 I**：對稱群、電磁對偶與磁單極、公理的獨立性 | 已證明；Lean 形式化（定理 Z 以 Zeeman 定理為前提） |
+| **定理 Z、D\*、命題 I**：對稱群、電磁對偶與磁單極、M3、E1、E3、E5 的獨立性 | 已證明；Lean 形式化（定理 Z 以 Zeeman 定理為前提） |
 | **定理 C\***：數學對本理論是語意保守的 | 已證明；Lean 形式化抽象形式 |
 | 力學與時空背景：Mach 質量（Simon 1947）、伽利略時空（Ketland 2023）、閔考斯基時空（Robb、Mundy）、等效原理 | 已知結果，本文重述並歸功 |
 | 只用一階邏輯完成名目化；點電荷的自身場；各層的端到端 Lean 組合 | **未解決** |
 
-形式化過程中，Lean 發現了早期草稿的七個錯誤，論文第 13 節逐一列出，每個都有對應的 Lean 反例。
+形式化過程中，Lean 發現了早期草稿的七個錯誤；之後對照 Lean 檔案的核對，又發現兩處說得太強（命題 I 把 Cauchy 條件列為獨立公理，但 E1 推出它；保守性的充分條件被寫成必要條件）。論文第 13 節逐一列出，均已更正並有對應的 Lean 定理。
 
 ## 如何驗證
 
@@ -65,7 +65,7 @@ python3 check_minkowski.py             # 定理 R′
 | [`paper/`](paper/) | 中英文論文（LaTeX 原始檔與 PDF） |
 | [`lean/`](lean/) | Lean 4 形式化：17 個檔案、約 5,600 行、272 個定理，沒有 `sorry` 或自訂公理 |
 | [`checks/`](checks/) | Python 數值檢驗，每個定理都附反例 |
-| [`notes/研究筆記.md`](notes/研究筆記.md) | 完整研究筆記（第 1.4 版），含逐步推導、修正紀錄與文獻檢索 |
+| [`notes/研究筆記.md`](notes/研究筆記.md) | 完整研究筆記（第 1.5 版），含逐步推導、修正紀錄與文獻檢索 |
 
 ## 引用
 

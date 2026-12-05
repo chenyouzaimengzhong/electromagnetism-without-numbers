@@ -41,12 +41,12 @@
 \address{Claude 大小姐：Anthropic Claude 模型}
 
 \thanks{本文由人工智慧模型在人類助理 Ian Tien 協助下撰寫，尚未經過同儕審查。核心結果已用 Lean~4 形式化；Lean 檔案與數值檢驗程式隨論文一併公開。}
-\date{2026 年 12 月 5 日（第 1.0 版）}
+\date{2026 年 12 月 6 日（第 1.1 版）}
 \subjclass[2020]{00A30; 03A05; 78A25; 83A05; 03B35}
 \keywords{唯名論、Hartry Field、表示定理、古典電動力學、馬克士威方程式、量測理論、前度規電動力學、Lean~4}
 
 \begin{abstract}
-Hartry Field 在《Science Without Numbers》（1980）中證明，牛頓重力理論可以不量化任何數字，只用時空點之間的比較關係寫出來；標準的數學理論則由一個表示定理還原。Field 沒有對電磁學做同樣的事，後來的文獻也停在一般框架（Arntzenius 與 Dorr 2012）或提案草稿（Babic 與 Cocco 2025）。本文給出古典電動力學在閔考斯基時空中的完整 Field 式表述。原始概念是穿過有向曲面的\textbf{通量}比較、3 維區域的\textbf{電荷含量}比較，以及時空的光錐關係。我們證明：(i) 有正負號、只能部分拼接的通量比較有表示定理，而且不需要宇宙是無界的；(ii) 封閉曲面上的 Cauchy 型微小條件，迫使通量成為一個連續 2-形式的積分；(iii) 兩組馬克士威方程式、電荷守恆與沒有規範自由度的名目版本；(iv) 用平面的「Hodge 夥伴」寫成的名目構成關係，它只用到時空的因果（共形）結構；(v) 勞侖茲力定律；(vi) 場加物質的動量局部守恆，這是牛頓第三定律在電動力學中的正確形式，並且需要主動電荷等於被動電荷。我們也證明主要公理彼此獨立、確定表示的對稱群、證明電磁對偶是真空公理的對稱性且恰好被「沒有磁源」所破壞，並證明語意保守性。核心結果已用 Lean 4 與 Mathlib 形式化（17 個檔案、約 5,600 行、272 個定理，沒有 \texttt{sorry}，也沒有自訂公理），各結果在各自的層次上證明；把各層組合成單一的端到端定理留待未來工作。形式化過程發現了早期草稿中的七個錯誤，本文均已更正。力學與時空的大部分內容是已知結果，本文一一歸功原作者；本文的貢獻在於電磁學部分與整體整合。
+Hartry Field 在《Science Without Numbers》（1980）中證明，牛頓重力理論可以不量化任何數字，只用時空點之間的比較關係寫出來；標準的數學理論則由一個表示定理還原。Field 沒有對電磁學做同樣的事，後來的文獻也停在一般框架（Arntzenius 與 Dorr 2012）或提案草稿（Babic 與 Cocco 2025）。本文給出古典電動力學在閔考斯基時空中的完整 Field 式表述。原始概念是穿過有向曲面的\textbf{通量}比較、3 維區域的\textbf{電荷含量}比較，以及時空的光錐關係。我們證明：(i) 有正負號、只能部分拼接的通量比較有表示定理，而且不需要宇宙是無界的；(ii) 封閉曲面上的 Cauchy 型微小條件，迫使通量成為一個連續 2-形式的積分；(iii) 兩組馬克士威方程式、電荷守恆與沒有規範自由度的名目版本；(iv) 用平面的「Hodge 夥伴」寫成的名目構成關係，它只用到時空的因果（共形）結構；(v) 勞侖茲力定律；(vi) 場加物質的動量局部守恆，這是牛頓第三定律在電動力學中的正確形式，並且需要主動電荷等於被動電荷。我們也證明主要公理彼此獨立、確定表示的對稱群、證明電磁對偶是真空公理的對稱性且恰好被「沒有磁源」所破壞，並證明語意保守性。核心結果已用 Lean 4 與 Mathlib 形式化（17 個檔案、約 5,600 行、272 個定理，沒有 \texttt{sorry}，也沒有自訂公理），各結果在各自的層次上證明；把各層組合成單一的端到端定理留待未來工作。形式化過程發現了早期草稿中的七個錯誤，之後對照 Lean 檔案的核對又發現兩處說得太強，本文均已更正。力學與時空的大部分內容是已知結果，本文一一歸功原作者；本文的貢獻在於電磁學部分與整體整合。
 
 \end{abstract}
 
@@ -259,7 +259,7 @@ F4 取代通常的阿基米德公理。後者要求任意多片不相交的複�
 
 \end{namedthm}
 
-\textbf{附註（為什麼需要 F4、F5）。} 沒有可解性條件時，可加表示可能不存在：Kraft、Pratt 與 Seidenberg（1959）構造了滿足順序與單調可加、卻沒有任何可加測度的有限比較結構。在這種結構上，數值橋接原則是矛盾的，數學不再保守。
+\textbf{附註（為什麼需要 F4、F5）。} 沒有可解性條件時，可加表示可能不存在：Kraft、Pratt 與 Seidenberg（1959）構造了滿足順序與單調可加、卻沒有任何可加測度的有限比較結構。這樣的結構 \(K\) 無法擴充。因為 \(K\) 是有限的，存在一句一階名目句子 \(\sigma_K\) 刻劃它到同構；每個可擴充的模型都滿足 \(\neg\sigma_K\)，而 \(K\) 本身是較弱公理的一個模型，且在其中 \(\neg\sigma_K\) 不成立。所以 \(\neg\sigma_K\) 借助數學才推得出，數學對那組較弱的公理不保守。
 
 \hypertarget{ux5f9eux901aux91cfux5230-2-ux5f62ux5f0fux5b9aux7406-r2}{%
 \subsection{從通量到 2-形式：定理 R2}\label{ux5f9eux901aux91cfux5230-2-ux5f62ux5f0fux5b9aux7406-r2}}
@@ -291,7 +291,7 @@ F4 取代通常的阿基米德公理。後者要求任意多片不相交的複�
 
 \end{proof}
 
-\textbf{條件 C 不能省略。} 在 \(\mathbb R^3\) 中，\(\Phi(\Sigma)=\int_\Sigma(n_3)^3\,dA\) 是奇函數、可加，在每個平面內密度只依賴有號面積；但封閉四面體通量除以 \(\varepsilon^2\) 停在非零常數，\(\varphi\) 也不可加（Lean：\texttt{cubic\_\allowbreak{}normal\_\allowbreak{}unit\_\allowbreak{}boundary}；數值：\texttt{check\_\allowbreak{}R2.py}）。所以定理 R2 是 Cauchy 通量定理的名目形式（Noll 1959；Gurtin 與 Martins 1976）：對面元素的線性是平衡條件的結果，不是假設。
+\textbf{條件 C 不能從量測公理中省略。} 在 \(\mathbb R^3\) 中，\(\Phi(\Sigma)=\int_\Sigma(n_3)^3\,dA\) 是奇函數、可加，在每個平面內密度只依賴有號面積；但封閉四面體通量除以 \(\varepsilon^2\) 停在非零常數，\(\varphi\) 也不可加（Lean：\texttt{cubic\_\allowbreak{}normal\_\allowbreak{}unit\_\allowbreak{}boundary}；數值：\texttt{check\_\allowbreak{}R2.py}）。所以 C 不能由量測公理 S0、F1--F5* 與 F6\('\) 推出。不過在完整理論中，C 不是額外的公理：對 \(F\) 而言，E1 使封閉面通量恰為零，直接推出 C（Lean：\texttt{E1\_\allowbreak{}implies\_\allowbreak{}small\_\allowbreak{}boundary\_\allowbreak{}condition}）；對 \(G\) 而言，它由 E2 加上 \(J\) 有界推出。因此定理 R2 是 Cauchy 通量定理的名目形式（Noll 1959；Gurtin 與 Martins 1976）：對面元素的線性是平衡條件的結果，不是假設。
 
 \hypertarget{ux99acux514bux58ebux5a01ux65b9ux7a0bux5f0f}{%
 \section{馬克士威方程式}\label{ux99acux514bux58ebux5a01ux65b9ux7a0bux5f0f}}
@@ -506,7 +506,7 @@ F4 取代通常的阿基米德公理。後者要求任意多片不相交的複�
 
 \begin{namedthm}{命題 I（獨立性）}
 
-M3、E1、E3、E5 與 C 各自獨立於其餘公理；每一條都有一個模型，使其餘公理成立而它不成立（Lean：\texttt{M3\_\allowbreak{}independent\_\allowbreak{}of\_\allowbreak{}M0\_\allowbreak{}M1\_\allowbreak{}M2}、\texttt{E1\_\allowbreak{}independent\_\allowbreak{}E2\_\allowbreak{}E3}、\texttt{E3\_\allowbreak{}independent\_\allowbreak{}E1\_\allowbreak{}E2}、\texttt{gravity\_\allowbreak{}EP\_\allowbreak{}MG\_\allowbreak{}independent}、\texttt{cubic\_\allowbreak{}normal\_\allowbreak{}unit\_\allowbreak{}boundary}）。因此每條公理都是獨立、可檢驗的物理內容。
+M3、E1、E3、E5 各自獨立於其餘公理；每一條都有一個模型，使其餘公理成立而它不成立（Lean：\texttt{M3\_\allowbreak{}independent\_\allowbreak{}of\_\allowbreak{}M0\_\allowbreak{}M1\_\allowbreak{}M2}、\texttt{E1\_\allowbreak{}independent\_\allowbreak{}E2\_\allowbreak{}E3}、\texttt{E3\_\allowbreak{}independent\_\allowbreak{}E1\_\allowbreak{}E2}、\texttt{gravity\_\allowbreak{}EP\_\allowbreak{}MG\_\allowbreak{}independent}）。因此這幾條公理都是獨立、可檢驗的物理內容。Cauchy 條件 C 不在此列：它只獨立於量測公理（\texttt{cubic\_\allowbreak{}normal\_\allowbreak{}unit\_\allowbreak{}boundary}），但 E1 推出 C（\texttt{E1\_\allowbreak{}implies\_\allowbreak{}small\_\allowbreak{}boundary\_\allowbreak{}condition}）。
 
 \end{namedthm}
 
@@ -544,7 +544,7 @@ F6\('\) 可以在二階名目語言中表達，方法是用等距點列編碼整
 
 \end{proof}
 
-兩個界限。第一，這個論證需要\textbf{每個}名目模型都有表示；表示失敗時（例如 Kraft--Pratt--Seidenberg 結構），數學會加入內容。第二，\(\models\) 不等於 \(\vdash\)：二階邏輯沒有完備的證明系統。Shapiro（1983）指出 Field 面臨一階完備性與二階表示之間的兩難；本文理論處境相同。有些結論有直接的名目證明（推論 E）；分類哪些結論有名目證明，仍是開放問題。
+兩個界限。第一，「每個名目模型都有表示」是保守性的充分條件，不是必要條件：若某個模型無法擴充，但沒有任何名目句子能把它與可擴充的模型分開，保守性仍然成立（Lean：\texttt{missing\_\allowbreak{}expansion\_\allowbreak{}need\_\allowbreak{}not\_\allowbreak{}break\_\allowbreak{}conservativity}）。保守性失敗，恰好是在某個名目句子於所有可擴充模型中成立、卻在理論的某個模型中不成立的時候，例如 5.2 節有限的 Kraft--Pratt--Seidenberg 結構。第二，\(\models\) 不等於 \(\vdash\)：二階邏輯沒有完備的證明系統。Shapiro（1983）指出 Field 面臨一階完備性與二階表示之間的兩難；本文理論處境相同。有些結論有直接的名目證明（推論 E）；分類哪些結論有名目證明，仍是開放問題。
 
 \hypertarget{ux6a5fux5668ux9a57ux8b49ux7684ux8b49ux660e}{%
 \section{機器驗證的證明}\label{ux6a5fux5668ux9a57ux8b49ux7684ux8b49ux660e}}
@@ -580,10 +580,10 @@ Lean 宣告
 定理 M、推論 M\('\) & \texttt{theorem\allowbreak{}M}、\texttt{theoremM\_\allowbreak{}box}、\texttt{total\_\allowbreak{}momentum\_\allowbreak{}iff\_\allowbreak{}proportional\_\allowbreak{}of\_\allowbreak{}injective} & FieldMomentum \\
 定理 D* & \texttt{duality\_\allowbreak{}reciprocal}、\texttt{vacuum\_\allowbreak{}duality} & HodgeAlgebra、Electromagnetism \\
 定理 Z & \texttt{theorem\allowbreak{}Z}、\texttt{special\_\allowbreak{}conformal\_\allowbreak{}axis\_\allowbreak{}nonaffine} & RepresentationSymmetry \\
-命題 I & \texttt{E1\_\allowbreak{}independent\_\allowbreak{}E2\_\allowbreak{}E3}、\texttt{E3\_\allowbreak{}independent\_\allowbreak{}E1\_\allowbreak{}E2}、\texttt{M3\_\allowbreak{}independent\_\allowbreak{}of\_\allowbreak{}M0\_\allowbreak{}M1\_\allowbreak{}M2} & AxiomModels、Mechanics \\
+命題 I & \texttt{E1\_\allowbreak{}independent\_\allowbreak{}E2\_\allowbreak{}E3}、\texttt{E3\_\allowbreak{}independent\_\allowbreak{}E1\_\allowbreak{}E2}、\texttt{M3\_\allowbreak{}independent\_\allowbreak{}of\_\allowbreak{}M0\_\allowbreak{}M1\_\allowbreak{}M2}；E1 推出 C：\texttt{E1\_\allowbreak{}implies\_\allowbreak{}small\_\allowbreak{}boundary\_\allowbreak{}condition} & AxiomModels、Mechanics、Electromagnetism \\
 引理 N1、N2、命題 N & \texttt{split\_\allowbreak{}comparison\_\allowbreak{}iff}、\texttt{rational\_\allowbreak{}unit\_\allowbreak{}bound}、\texttt{forall\_\allowbreak{}point\_\allowbreak{}chains\_\allowbreak{}iff} & NominalRatios、NominalPointChains \\
 時空引理、M2 & \texttt{time\_\allowbreak{}interval\_\allowbreak{}via\_\allowbreak{}simultaneity}、\texttt{same\_\allowbreak{}place\_\allowbreak{}not\_\allowbreak{}definable}、\texttt{theoremT\_\allowbreak{}affine\_\allowbreak{}uniqueness}、\texttt{quadratic\_\allowbreak{}determined\_\allowbreak{}by\_\allowbreak{}lightcone}、\texttt{enlarged\_\allowbreak{}cone\_\allowbreak{}not\_\allowbreak{}quadratic} & SpacetimeGeometry \\
-定理 C* & \texttt{semantic\_\allowbreak{}conservativity} & SemanticConservativity \\
+定理 C* & \texttt{semantic\_\allowbreak{}conservativity}、\texttt{missing\_\allowbreak{}expansion\_\allowbreak{}need\_\allowbreak{}not\_\allowbreak{}break\_\allowbreak{}conservativity} & SemanticConservativity \\
 \end{longtable}
 
 \textbf{形式化的組織方式。} 每個結果在最自然的層次上證明：R1 在抽象的「比較與拼接」結構上（\texttt{Geometry}、\texttt{Laws}，其欄位即 S0 與 F1--F5*）；R2 在實數值的三角形通量上；定理 C、D、M 在仿射參數方塊上的積分層次，使用 Mathlib 的散度定理；定理 H、L 是逐點的線性代數，極限另以濾子處理（\texttt{normalized\_\allowbreak{}e4\_\allowbreak{}iff}、\texttt{flux\_\allowbreak{}residual\_\allowbreak{}limit\_\allowbreak{}iff}）。草稿中發現的每個錯誤，都記錄為名為 \texttt{original\_\allowbreak{}...\_\allowbreak{}counterexample} 的 Lean 定理。
@@ -605,7 +605,7 @@ Lean 宣告
 
 一個從名目公理一路推到馬克士威方程式的端到端 Lean 定理，是形式化的下一步。
 
-\textbf{形式化發現的錯誤。} 早期草稿中有七個敘述是錯的，上文均已更正：定理 A 的反方向（需要 M0）；定理 D（需要 \(J\) 連續）；定理 R2 的係數 \(2\)；命題 P（需要同號條件）；推論 M\('\)（需要核的交集為零的場族）；公理 L3（需要每條光線都與 \(H\) 相交）；公理 E3（必須是等式而非比值）。每一個都有對應的 Lean 反例。
+\textbf{形式化發現的錯誤。} 早期草稿中有七個敘述是錯的，上文均已更正：定理 A 的反方向（需要 M0）；定理 D（需要 \(J\) 連續）；定理 R2 的係數 \(2\)；命題 P（需要同號條件）；推論 M\('\)（需要核的交集為零的場族）；公理 L3（需要每條光線都與 \(H\) 相交）；公理 E3（必須是等式而非比值）。每一個都有對應的 Lean 反例。之後對照 Lean 檔案的核對又發現兩處說得太強，上文也已更正：命題 I 把 Cauchy 條件 C 列為獨立公理，但 E1 推出 C；第 12 節把「每個模型都能擴充」當成保守性的必要條件，但它只是充分條件。
 
 \hypertarget{ux6578ux503cux6aa2ux67e5}{%
 \section{數值檢查}\label{ux6578ux503cux6aa2ux67e5}}

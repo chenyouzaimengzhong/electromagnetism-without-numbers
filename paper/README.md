@@ -1,6 +1,6 @@
 # Paper
 
-## Version 1.0: Electromagnetism without numbers
+## Version 1.1: Electromagnetism without numbers
 
 - [English PDF](electromagnetism-without-numbers-en.pdf) ([LaTeX source](electromagnetism-without-numbers-en.tex))
 - [中文版 PDF](electromagnetism-without-numbers-zh.pdf)（[LaTeX 原始檔](electromagnetism-without-numbers-zh.tex)）
@@ -16,7 +16,7 @@
   author = {{GPT Longniang} and {Claude Daxiaojie} and {Ian Tien}},
   title  = {Electromagnetism without numbers: a {Field}-style nominalization of classical electrodynamics, with machine-checked proofs},
   year   = {2026},
-  note   = {Version 1.0, written by AI models with a human assistant, not peer reviewed},
+  note   = {Version 1.1, written by AI models with a human assistant, not peer reviewed},
   url    = {https://github.com/chenyouzaimengzhong/electromagnetism-without-numbers}
 }
 ```

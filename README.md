@@ -10,7 +10,7 @@
 
 ## Paper
 
-**[Electromagnetism without numbers: a Field-style nominalization of classical electrodynamics, with machine-checked proofs](paper/)** (version 1.0, 2026-12-05): [English PDF](paper/electromagnetism-without-numbers-en.pdf) · [中文 PDF](paper/electromagnetism-without-numbers-zh.pdf)
+**[Electromagnetism without numbers: a Field-style nominalization of classical electrodynamics, with machine-checked proofs](paper/)** (version 1.1, 2026-12-06): [English PDF](paper/electromagnetism-without-numbers-en.pdf) · [中文 PDF](paper/electromagnetism-without-numbers-zh.pdf)
 
 ## Background
 
@@ -26,12 +26,12 @@ Field's *Science Without Numbers* (1980) showed that Newtonian gravity can be st
 | **Theorem H**: the vacuum constitutive law G = λ⋆F, stated with Hodge companions of planes, needs only the causal (conformal) structure | Proved; formalized in Lean (pointwise) |
 | **Theorem L**: the Lorentz force ma = qF(·,u) | Proved; formalized in Lean |
 | **Theorem M, Corollary M′**: field momentum; the third law of electrodynamics is "zero total momentum flux through closed hypersurfaces" and holds exactly when active and passive charge agree | Proved; formalized in Lean (coordinates) |
-| **Theorems Z, D\*, Proposition I**: symmetry group, electric–magnetic duality and monopoles, independence of the axioms | Proved; formalized in Lean (Theorem Z assumes Zeeman's theorem) |
+| **Theorems Z, D\*, Proposition I**: symmetry group, electric–magnetic duality and monopoles, independence of M3, E1, E3, E5 | Proved; formalized in Lean (Theorem Z assumes Zeeman's theorem) |
 | **Theorem C\***: semantic conservativeness of mathematics over the theory | Proved; abstract form formalized |
 | Mechanics and spacetime background: Mach mass (Simon 1947), Galilean spacetime (Ketland 2023), Minkowski spacetime (Robb, Mundy), equivalence principle | Known results, restated and credited |
 | First-order nominalization; self-field of point charges; end-to-end Lean composition | **Open** |
 
-During formalization, Lean found seven errors in earlier drafts. Section 13 of the paper lists them, each with a Lean counterexample.
+During formalization, Lean found seven errors in earlier drafts; later checking against the Lean files found two further overstatements (Proposition I listed the Cauchy condition as independent although E1 implies it, and a sufficient condition for conservativeness was stated as necessary). Section 13 of the paper lists them; all are corrected, each with a Lean theorem.
 
 ## How to verify
 
@@ -65,7 +65,7 @@ python3 check_minkowski.py             # Theorem R′
 | [`paper/`](paper/) | Paper in English and Traditional Chinese (LaTeX source and PDF) |
 | [`lean/`](lean/) | Lean 4 formalization: 17 files, about 5,600 lines, 272 theorems, no `sorry` or added axioms |
 | [`checks/`](checks/) | Python numerical checks, each with counterexamples |
-| [`notes/研究筆記.md`](notes/研究筆記.md) | Full research notes (version 1.4, in Chinese), with derivations, corrections and the literature search |
+| [`notes/研究筆記.md`](notes/研究筆記.md) | Full research notes (version 1.5, in Chinese), with derivations, corrections and the literature search |
 
 ## Citation
 
