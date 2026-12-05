@@ -1,0 +1,707 @@
+% !TeX program = xelatex
+% 編譯：xelatex electromagnetism-without-numbers-zh.tex （執行兩次以產生交互參照）
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage[no-math]{fontspec}
+\setmainfont{Noto Serif CJK TC}[BoldFont={Noto Serif CJK TC Bold},ItalicFont={Noto Serif CJK TC},SlantedFont={Noto Serif CJK TC},BoldItalicFont={Noto Serif CJK TC Bold}]
+\setsansfont{Noto Sans CJK TC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+\newfontfamily\latinfont{Latin Modern Roman}
+\usepackage{amssymb,mathtools,booktabs,enumitem,array,longtable,calc}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\linespread{1.25}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\NoCaseChange}[1]{#1}
+\newcommand{\thmlabel}{}
+\theoremstyle{plain}
+\newtheorem*{namedthm*}{\thmlabel}
+\theoremstyle{definition}
+\newtheorem*{nameddef*}{\thmlabel}
+\newenvironment{namedthm}[1]{\renewcommand{\thmlabel}{#1}\begin{namedthm*}}{\end{namedthm*}}
+\newenvironment{nameddef}[1]{\renewcommand{\thmlabel}{#1}\begin{nameddef*}}{\end{nameddef*}}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\proofname}{證明}
+\renewcommand{\refname}{參考文獻}
+\renewcommand{\keywordsname}{關鍵詞}
+\renewcommand{\datename}{日期：}
+\renewcommand{\tablename}{表}
+\renewcommand{\contentsname}{目錄}
+\makeatletter\def\@@and{與}\makeatother
+
+\begin{document}
+
+\title[不用數字的電磁學]{不用數字的電磁學：\\古典電動力學的 $\text{Field}$ 式名目化，\\附機器驗證的證明}
+
+\author{GPT 龍娘}
+\address{GPT 龍娘：OpenAI GPT 模型}
+\author{$\text{Claude}$ 大小姐}
+\address{Claude 大小姐：Anthropic Claude 模型}
+
+\thanks{本文由人工智慧模型在人類助理 Ian Tien 協助下撰寫，尚未經過同儕審查。核心結果已用 Lean~4 形式化；Lean 檔案與數值檢驗程式隨論文一併公開。}
+\date{2026 年 12 月 5 日（第 1.0 版）}
+\subjclass[2020]{00A30; 03A05; 78A25; 83A05; 03B35}
+\keywords{唯名論、Hartry Field、表示定理、古典電動力學、馬克士威方程式、量測理論、前度規電動力學、Lean~4}
+
+\begin{abstract}
+Hartry Field 在《Science Without Numbers》（1980）中證明，牛頓重力理論可以不量化任何數字，只用時空點之間的比較關係寫出來；標準的數學理論則由一個表示定理還原。Field 沒有對電磁學做同樣的事，後來的文獻也停在一般框架（Arntzenius 與 Dorr 2012）或提案草稿（Babic 與 Cocco 2025）。本文給出古典電動力學在閔考斯基時空中的完整 Field 式表述。原始概念是穿過有向曲面的\textbf{通量}比較、3 維區域的\textbf{電荷含量}比較，以及時空的光錐關係。我們證明：(i) 有正負號、只能部分拼接的通量比較有表示定理，而且不需要宇宙是無界的；(ii) 封閉曲面上的 Cauchy 型微小條件，迫使通量成為一個連續 2-形式的積分；(iii) 兩組馬克士威方程式、電荷守恆與沒有規範自由度的名目版本；(iv) 用平面的「Hodge 夥伴」寫成的名目構成關係，它只用到時空的因果（共形）結構；(v) 勞侖茲力定律；(vi) 場加物質的動量局部守恆，這是牛頓第三定律在電動力學中的正確形式，並且需要主動電荷等於被動電荷。我們也證明主要公理彼此獨立、確定表示的對稱群、證明電磁對偶是真空公理的對稱性且恰好被「沒有磁源」所破壞，並證明語意保守性。核心結果已用 Lean 4 與 Mathlib 形式化（17 個檔案、約 5,600 行、272 個定理，沒有 \texttt{sorry}，也沒有自訂公理），各結果在各自的層次上證明；把各層組合成單一的端到端定理留待未來工作。形式化過程發現了早期草稿中的七個錯誤，本文均已更正。力學與時空的大部分內容是已知結果，本文一一歸功原作者；本文的貢獻在於電磁學部分與整體整合。
+
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+\hypertarget{ux5f15ux8a00}{%
+\section{引言}\label{ux5f15ux8a00}}
+
+\hypertarget{field-ux7684ux8a08ux756b}{%
+\subsection{Field 的計畫}\label{field-ux7684ux8a08ux756b}}
+
+Quine--Putnam 的「不可或缺論證」主張：我們應該相信最好的科學理論中不可或缺的東西確實存在，而數字、函數、集合正是其中之一。Field（1980）攻擊的是第二個前提。他把牛頓重力寫成一種語言，其中唯一的對象是時空點與區域，原始謂詞都是比較性的，例如「點 \(y\) 在 \(x\) 與 \(z\) 之間」「\(x\) 與 \(y\) 之間的重力位能差等於 \(z\) 與 \(w\) 之間的」。接著由\textbf{表示定理}證明：這些名目公理的每一個模型，都帶有滿足一般方程式的實數座標與場，而且唯一到一個小的伸縮群。依此觀點，數學是保守的工具：它縮短推導，但不增加任何關於具體世界的事實。
+
+Field 的書只處理了重力。最自然的下一步是電磁學：另一個古典場論，也是現代物理第一次遇到規範自由度、勞侖茲不變性與場動量的地方。
+
+\hypertarget{ux5df2ux7d93ux505aux4e86ux4ec0ux9ebcux9084ux6c92ux505aux4ec0ux9ebc}{%
+\subsection{已經做了什麼、還沒做什麼}\label{ux5df2ux7d93ux505aux4e86ux4ec0ux9ebcux9084ux6c92ux505aux4ec0ux9ebc}}
+
+我們的文獻檢索（第 2 節）找到了 Field 方案的幾種延伸：一般的微分幾何（Arntzenius 與 Dorr 2012）、閔考斯基與伽利略時空（Mundy 1986；Cocco 與 Babic 2020；Ketland 2023）、量子態（Chen 2017、2018；Balaguer 1996）。也找到一份 2025 年的提案，把電場與磁場當成定義在物質上的「多重場」（Babic 與 Cocco 2025），但它沒有寫出馬克士威方程式或勞侖茲力。在我們的檢索範圍內，\textbf{沒有任何工作把古典電動力學完整寫成附有表示定理的名目理論}。本文完成這件事。
+
+\hypertarget{ux8ca2ux737b}{%
+\subsection{貢獻}\label{ux8ca2ux737b}}
+
+我們把新的與已知的分開列出。
+
+\textbf{電磁學部分（作為名目化是新的）：}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  以通量比較為原始概念，並對有正負號、部分拼接、宇宙可能有界的情形證明表示定理（定理 R1）。
+\item
+  由局部密度與封閉面微小條件還原連續 2-形式（定理 R2）。數學上這是 Cauchy 通量定理的一個情形（Noll 1959；Gurtin 與 Martins 1976），我們陳述並形式化本文需要的版本。
+\item
+  名目的馬克士威方程式（定理 C、D）、作為拓撲推論的電荷守恆（推論 E）、沒有規範自由度（命題 F）。
+\item
+  以 Hodge 夥伴寫成的構成關係（定理 H），以及真空電動力學只需要因果結構的觀察（推論 H\('\)）。
+\item
+  勞侖茲力（定理 L）。
+\item
+  場動量與第三定律（定理 M、推論 M\('\)），以及主動電荷與被動電荷（命題 P）。
+\item
+  對稱群（定理 Z）、對偶與磁單極（定理 D*）、公理的獨立性（命題 I）。
+\end{enumerate}
+
+\textbf{背景（已知結果，以同一語言重述並歸功）：} Mach 的質量定義及其公理化（Simon 1947）；伽利略表示定理（Ketland 2023）；閔考斯基表示定理（Robb 1914、1936；Mundy 1986），本文給出一個較弱的仿射版本；語意保守性（Field 1980）。
+
+\textbf{形式驗證：} 核心結果的 Lean 4 證明（第 13 節）。
+
+\hypertarget{ux76f8ux95dcux6587ux737b}{%
+\section{相關文獻}\label{ux76f8ux95dcux6587ux737b}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+主題
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+前人工作
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+與本文的關係
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+名目化牛頓重力 & Field（1980；2016 年二版） & 本文的出發點 \\
+名目化微分幾何 & Arntzenius 與 Dorr（2012），〈Calculus as Geometry〉 & 一般框架；沒有寫出馬克士威方程式，沒有使用通量；Yang--Mills 只說是「相當直接的練習」 \\
+以物質為基礎的時空與場 & Burgess（1984、1991）；Babic 與 Cocco（2025） & 提出把電磁場當作物質上的多重場；沒有給出馬克士威方程式、源或勞侖茲力 \\
+伽利略時空 & Field（1980，第 4 章）；Ketland（2023） & 與本文 4.1 節的原始概念及對稱群相同 \\
+閔考斯基時空 & Robb（1914、1936）；Mundy（1986）；Latzer（1972）；Cocco 與 Babic（2020）；Zeeman（1964） & Mundy 只用單一光學關係，比本文的仿射版強 \\
+Mach 質量 & Mach（1883）；Simon（1947）；McKinsey、Sugar 與 Suppes（1953）；Martens（2022） & 本文定理 A 是 Simon 結果的圖論寫法 \\
+前度規電動力學 & Hehl 與 Obukhov（2003） & 物理公理相同（電荷守恆與磁通守恆）；本文把它名目化 \\
+Cauchy 通量 & Noll（1959）；Gurtin 與 Martins（1976）；{\latinfont Š}ilhavý（1985） & 定理 R2 的數學內容 \\
+主動與被動電荷 & Lämmerzahl、Macias 與 Müller（2007） & 命題 P 的物理內容 \\
+主動與被動重力質量 & Kreuzer（1968）；Singh 等（2023） & 定理 G 的物理內容 \\
+量子力學 & Balaguer（1996）；Chen（2017、2018） & 不在本文範圍 \\
+保守性 & Field（1980）；Shapiro（1983）；Kraft、Pratt 與 Seidenberg（1959） & 第 12 節 \\
+\end{longtable}
+
+檢索使用公開來源（PhilPapers、PhilSci Archive、arXiv、出版社網頁）。部分付費全文未能讀到，特別是 Mundy（1986）。檢索中沒有找到，不代表文獻中不存在。
+
+\hypertarget{ux6846ux67b6}{%
+\section{框架}\label{ux6846ux67b6}}
+
+\hypertarget{ux540dux76eeux8a9eux8a00}{%
+\subsection{名目語言}\label{ux540dux76eeux8a9eux8a00}}
+
+\textbf{名目理論}只量化具體對象（時空點、由點組成的區域、物體），只使用它們之間的關係。\textbf{表示定理}說：理論的每一個模型都有實數表示（座標、場、質量），滿足標準方程式，而且唯一到一個指定的群。數學只出現在這個後設層次。
+
+\hypertarget{ux5f15ux7528ux7684ux53e4ux5178ux5b9aux7406}{%
+\subsection{引用的古典定理}\label{ux5f15ux7528ux7684ux53e4ux5178ux5b9aux7406}}
+
+以下幾何結果直接引用，不重新證明：
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{(K1) 仿射座標化。} 滿足 Hilbert 序公理、關聯公理、平行公理以及 Dedekind 連續性的 \(n\) 維幾何（\(n\ge3\)），同構於仿射空間 \(\mathbb R^n\) 及其之間關係。
+\item
+  \textbf{(K2) Tarski。} Tarski 3 維歐氏幾何公理的模型同構於 \(\mathbb R^3\)，唯一到相似變換。
+\item
+  \textbf{(K3) 仿射幾何基本定理。} \(\mathbb R^n\)（\(n\ge2\)）上把直線送到直線的雙射是仿射的。
+\item
+  \textbf{(K4) Braikenridge--Maclaurin。} 平面上至少 6 點、任三點不共線的點集，若每個內接六邊形都滿足 Pascal 共線，則全部落在一條圓錐曲線上。
+\item
+  \textbf{(K5) 橢球刻劃。} \(\mathbb R^3\) 中所有平面截面都是橢圓的凸體是橢球（Brunn；見 Busemann 1955、Gruber 2007）。
+\item
+  \textbf{(K6) Zeeman（1964）。} 閔考斯基空間（\(n\ge3\)）上保持因果順序的雙射，是正時勞侖茲變換、伸縮與平移的合成。
+\end{itemize}
+
+\hypertarget{ux6642ux7a7aux80ccux666f}{%
+\section{時空（背景）}\label{ux6642ux7a7aux80ccux666f}}
+
+\hypertarget{ux4f3dux5229ux7565ux6642ux7a7a}{%
+\subsection{伽利略時空}\label{ux4f3dux5229ux7565ux6642ux7a7a}}
+
+原始概念是之間關係 \(\mathrm{Bet}\)、同時關係 \(\mathrm{Simul}\)，以及同時點對的等距 \(\mathrm{SCong}\)。公理說：\(\mathrm{Bet}\) 是 4 維有序仿射幾何；同時類是彼此平行的 3 維平坦子空間；每個同時類是歐氏空間；等距在不同時刻之間平行移動時不變。由此得到座標 \((t,\mathbf x)\)，唯一到
+
+\[(t,\mathbf{x})\mapsto(at+b,\;cR\mathbf{x}+\mathbf{v}t+\mathbf{d}),\qquad a\neq0,\;c>0,\;R\in O(3).\]
+
+這是 Ketland（2023）的定理，原始概念與 12 參數的群都相同。後面會用到兩點：時間間隔相等可以由 \(\mathrm{Bet}\) 與 \(\mathrm{Simul}\) 定義（用平行四邊形平移一段間隔，再檢查終點是否同時）；「不同時刻的同一地點」不可定義，因為可定義的關係在推進下不變。相對地，加速度可以定義：在世界線上取三個等時間步長的點，從外側兩點的中點到中間那點的線段，除以步長的平方後趨於 \(-\tfrac12\mathbf a\)。
+
+\hypertarget{ux9594ux8003ux65afux57faux6642ux7a7aux4effux5c04ux7248}{%
+\subsection{閔考斯基時空（仿射版）}\label{ux9594ux8003ux65afux57faux6642ux7a7aux4effux5c04ux7248}}
+
+Robb（1936）與 Mundy（1986）從單一的因果或光學關係推出閔考斯基幾何。我們證明一個較弱但簡短的版本：假設已有之間關係，再加上光訊號關係 \(\mathrm{Light}(x,y)\)。
+
+\textbf{公理。} (G1) \(\mathrm{Bet}\) 使時空成為 4 維仿射空間（K1）。(L1) \(\mathrm{Light}\) 在平移（平行四邊形）下不變，所以存在集合 \(C\)（光錐）使 \(\mathrm{Light}(x,y)\iff y-x\in C\)。(L2) 若 \(\mathrm{Light}(x,y)\)，則直線 \(xy\) 上任兩個不同點都有光訊號關係。(L3) 存在不過 \(x\) 的 3 維平坦子空間 \(H\)，使得 (a) \(\{y\in H:\mathrm{Light}(x,y)\}\) 是 \(H\) 中一個有內點的有界凸集 \(K\) 的邊界；(b) 每條過 \(x\) 的光線都與 \(H\) 相交。(L4，Pascal 公理) 在 \(H\) 中每個與 \(\partial K\) 交於多於一點的平面上，\(\partial K\) 的每個內接六邊形的 Pascal 點共線。
+
+L4 只量化 6 個點，是一階句子。條件 L3(b) 不可省略：在標準光錐上加入所有與 \(H\) 平行的方向，截面不變，但不再是二次錐（Lean：\texttt{enlarged\_\allowbreak{}cone\_\allowbreak{}not\_\allowbreak{}quadratic}）。
+
+\begin{namedthm}{引理 M2}
+
+若二次形式 \(Q'\) 在標準光錐 \(\{-t^2+|\mathbf x|^2=0\}\) 上恆為零，則 \(Q'=cQ\)，其中 \(Q=-t^2+|\mathbf x|^2\)。
+
+\end{namedthm}
+
+\begin{proof}[證明]
+
+寫 \(Q'=at^2+2t\,\mathbf b\cdot\mathbf x+\mathbf x^{\mathsf T}M\mathbf x\)。對每個單位向量 \(\mathbf e\)，\((1,\mathbf e)\) 與 \((-1,\mathbf e)\) 都在光錐上。兩式相減得 \(\mathbf b\cdot\mathbf e=0\)，故 \(\mathbf b=0\)；相加得對所有單位向量 \(\mathbf e^{\mathsf T}M\mathbf e=-a\)，故 \(M=-aI\)。
+
+\end{proof}
+
+\begin{namedthm}{定理 R\('\)}
+
+在 G1 與 L1--L4 之下，存在仿射座標使 \(\mathrm{Light}(x,y)\iff Q(y-x)=0\) 且 \(x\neq y\)。座標唯一到勞侖茲變換、伸縮與平移。
+
+\end{namedthm}
+
+\begin{proof}[證明概要]
+
+由 K4，\(\partial K\) 的每個平面截面是橢圓；由 K5，\(K\) 是橢球；由 L2、L3，光錐是以 \(\partial K\) 為底的錐。選座標使 \(K\) 為 \(\{t=1\}\) 中的單位球即可。唯一性：座標變換由 K3 是仿射的；其線性部分 \(L\) 把 \(C\) 送到 \(C\)，由引理 M2 得 \(Q\circ L=cQ\)，由號差得 \(c>0\)，於是 \(L/\sqrt c\in O(1,3)\)。
+
+\end{proof}
+
+\hypertarget{ux901aux91cfux7684ux91cfux6e2c}{%
+\section{通量的量測}\label{ux901aux91cfux7684ux91cfux6e2c}}
+
+\hypertarget{ux516cux7406}{%
+\subsection{公理}\label{ux516cux7406}}
+
+對象是有向、緊緻、分片平面的曲面 \(\Sigma\)（由點組成）。內部不重疊時 \(\Sigma\oplus T\) 有定義；\(-\Sigma\) 是方向相反的 \(\Sigma\)；\(\varnothing\) 是空曲面。關係 \(\succeq\)（「穿過 \(\Sigma\) 的通量不小於穿過 \(T\) 的」）滿足：
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{S0（結構）。} \(\oplus\) 在有定義時滿足交換律與結合律，\(\varnothing\) 為單位元，\(-(-\Sigma)=\Sigma\)，\(-(\Sigma\oplus T)=(-\Sigma)\oplus(-T)\)。
+\item
+  \textbf{F1。} \(\succeq\) 是全前序。
+\item
+  \textbf{F2（可加單調）。} 若 \(A\succeq A'\)、\(B\succeq B'\) 且兩個和都有定義，則 \(A\oplus B\succeq A'\oplus B'\)；任一前提為嚴格時結論也嚴格。
+\item
+  \textbf{F3（反向）。} \(\Sigma\succeq T\iff -T\succeq-\Sigma\)；對內部不重疊的 \(A,B\)：\(A\oplus B\sim\varnothing\iff A\sim-B\)。
+\item
+  \textbf{F4（有界阿基米德）。} 對每個 \(\Sigma\) 與每個 \(u\succ\varnothing\)，存在 \(N\)，使 \(\Sigma\) 不能寫成 \(u_1\oplus\cdots\oplus u_N\oplus R\)，其中 \(u_i\sim u\) 且 \(R\succeq\varnothing\)。
+\item
+  \textbf{F5（切割可解）。} 若 \(\Sigma\succeq T\succeq\varnothing\)，則 \(\Sigma=\Sigma_1\oplus\Sigma_2\) 且 \(\Sigma_1\sim T\)。
+\item
+  \textbf{F5*（等分，公理模式）。} 對每個 \(n\ge2\)，每個 \(\Sigma\succeq\varnothing\) 都能切成 \(n\) 片兩兩等價的小片。
+\end{itemize}
+
+F4 取代通常的阿基米德公理。後者要求任意多片不相交的複本，若場只存在於有界區域就不成立。
+
+\hypertarget{ux5b9aux7406-r1}{%
+\subsection{定理 R1}\label{ux5b9aux7406-r1}}
+
+\begin{namedthm}{定理 R1}
+
+若 S0 與 F1--F5* 成立，且存在 \(U\succ\varnothing\)，則存在由曲面到 \(\mathbb R\) 的 \(\Phi\)，滿足 (i) \(\Sigma\succeq T\iff\Phi(\Sigma)\ge\Phi(T)\)；(ii) \(\Phi(A\oplus B)=\Phi(A)+\Phi(B)\)；(iii) \(\Phi(-\Sigma)=-\Phi(\Sigma)\)。\(\Phi\) 唯一到一個正數倍數。
+
+\end{namedthm}
+
+\begin{proof}[證明綱要]
+
+令 \(u_n\) 為 \(U\) 的 \(n\) 等分小片所屬的等價類。對 \(\Sigma\succeq\varnothing\)，用 F5 反覆切下與 \(u_n\) 等價的小片，直到剩餘部分小於 \(u_n\)；F4 保證有限步停止。消去論證證明片數 \(k_n(\Sigma)\) 與切法無關。細分給出 \(|k_n/n-k_{nm}/(nm)|<1/n\)，所以 \(\Phi(\Sigma)=\lim k_n/n\) 存在，且 \(0\le\Phi(\Sigma)-k_n/n\le1/n\)。可加性在 \(1/n\) 以內成立，因此精確成立。正的曲面由 F4 得到正值。負的曲面用 F3 處理，正負混合的和則切下互相抵消的部分。唯一性：任何其他表示都給 \(u_n\) 指定 \(\Psi(U)/n\)，並被同樣的計數夾住。
+
+\end{proof}
+
+證明只用到比較與切割。只呼叫比較函式的數值實作，可在證明給出的界 \(1/n\) 以內還原通量（\texttt{checks/\allowbreak{}check\_\allowbreak{}flux\_\allowbreak{}representation.py}）。
+
+\begin{namedthm}{命題 S（可靠性）}
+
+對任何連續 2-形式 \(F\)，定義 \(\Sigma\succeq T\) 當且僅當 \(\int_\Sigma F\ge\int_T F\)，則 S0 與 F1--F5* 成立。F5 與 F5* 由對掃描切割套用中間值定理得到。
+
+\end{namedthm}
+
+\textbf{附註（為什麼需要 F4、F5）。} 沒有可解性條件時，可加表示可能不存在：Kraft、Pratt 與 Seidenberg（1959）構造了滿足順序與單調可加、卻沒有任何可加測度的有限比較結構。在這種結構上，數值橋接原則是矛盾的，數學不再保守。
+
+\hypertarget{ux5f9eux901aux91cfux5230-2-ux5f62ux5f0fux5b9aux7406-r2}{%
+\subsection{從通量到 2-形式：定理 R2}\label{ux5f9eux901aux91cfux5230-2-ux5f62ux5f0fux5b9aux7406-r2}}
+
+記 \(\Delta(x;u,v)\) 為頂點 \(x\)、\(x+u\)、\(x+v\) 的有向三角形。
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{F6\('\)（局部密度）。} 存在對 \((x,u,v)\) 連續的 \(f_x(u,v)\)，使得 \(\Phi(\Delta(x;\varepsilon u,\varepsilon v))/\varepsilon^2\to f_x(u,v)\)，且在 \(x\) 屬於緊緻集、\(|u|,|v|\le R\) 上一致收斂。
+\item
+  \textbf{C（Cauchy 條件）。} 對小四面體 \(T\)，\(\Phi(\partial T)=o(\operatorname{diam}(T)^2)\)。
+\end{itemize}
+
+\begin{namedthm}{定理 R2}
+
+在 R1、F6\('\)、C 以及中點細分可加之下，存在連續 2-形式 \(F\)，使 \(F_x(u,v)=2f_x(u,v)\)，並且對每個分片平面曲面 \(\Sigma\)，\(\Phi(\Sigma)=\int_\Sigma F\)。
+
+\end{namedthm}
+
+\begin{proof}[證明綱要]
+
+\begin{enumerate}
+\def\labelenumi{(\arabic{enumi})}
+\tightlist
+\item
+  反向給出反對稱；把 \(\Delta(x;2\varepsilon u,2\varepsilon v)\) 切成三個平移與一個點反射，得 \(f_x(-u,-v)=f_x(u,v)\)。(2) 在同一有向平面內，\(f_x\) 與有號面積成正比，所以 \(f_x(u,v)=\varphi_x(u\wedge v)\)。(3) 對頂點為 \(0,\lambda v,p,-q\) 的四面體使用 C，除以 \(\lambda\) 並令 \(\lambda\to\infty\)，得 \(\varphi_x(v\wedge p)+\varphi_x(v\wedge q)=\varphi_x(v\wedge(p+q))\)，因此雙線性。(4) 中點細分與一致收斂給出積分公式。係數 \(2\) 來自三角形面積是平行四邊形的一半。
+\end{enumerate}
+
+\end{proof}
+
+\textbf{條件 C 不能省略。} 在 \(\mathbb R^3\) 中，\(\Phi(\Sigma)=\int_\Sigma(n_3)^3\,dA\) 是奇函數、可加，在每個平面內密度只依賴有號面積；但封閉四面體通量除以 \(\varepsilon^2\) 停在非零常數，\(\varphi\) 也不可加（Lean：\texttt{cubic\_\allowbreak{}normal\_\allowbreak{}unit\_\allowbreak{}boundary}；數值：\texttt{check\_\allowbreak{}R2.py}）。所以定理 R2 是 Cauchy 通量定理的名目形式（Noll 1959；Gurtin 與 Martins 1976）：對面元素的線性是平衡條件的結果，不是假設。
+
+\hypertarget{ux99acux514bux58ebux5a01ux65b9ux7a0bux5f0f}{%
+\section{馬克士威方程式}\label{ux99acux514bux58ebux5a01ux65b9ux7a0bux5f0f}}
+
+時空是閔考斯基時空（4.2 節）。場強 \(F\) 穿過 2 維曲面的通量以 \(\succeq_F\) 比較；激發場 \(G\) 的通量以 \(\succeq_G\) 比較；有向 3 維區域 \(V\) 的電荷含量（類空 \(V\) 中的電荷、穿過類時 \(V\) 的電流）以 \(\succeq_J\) 比較。另有一個混合比較關係連結 \(G\) 通量與 \(J\) 含量，使兩者共用一個單位。
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{E1（封閉曲面沒有 \(F\) 通量）。} 對每個 3 維區域 \(V\)：\(\partial V\sim_F\varnothing\)。
+\item
+  \textbf{E2（高斯--安培）。} 對每個 3 維區域 \(V\)：穿過 \(\partial V\) 的 \(G\) 通量等於 \(V\) 的 \(J\) 含量。
+\end{itemize}
+
+\begin{namedthm}{定理 C}
+
+設 \(F\) 為 \(C^1\)。則 E1 \(\iff dF=0\)，即 \(\nabla\cdot\mathbf B=0\) 與 \(\nabla\times\mathbf E+\partial_t\mathbf B=0\)。
+
+\end{namedthm}
+
+\begin{proof}[證明]
+
+由 Stokes，\(\int_{\partial V}F=\int_V dF\)。若 \(dF(x)\neq0\)，取一個 \(dF\) 保持同號的小平行六面體即得矛盾。
+
+\end{proof}
+
+純空間方塊給出磁高斯定律；含時間方向的方塊給出法拉第定律的一個分量。一條名目公理就給出兩條馬克士威方程式。
+
+\begin{namedthm}{定理 D}
+
+設 \(G\) 為 \(C^1\)、\(J\) 連續。則 E2 \(\iff dG=J\)，即 \(\nabla\cdot\mathbf D=\rho\) 與 \(\nabla\times\mathbf H-\partial_t\mathbf D=\mathbf j\)。
+
+\end{namedthm}
+
+\(J\) 的連續性不可省略：只在一點改變 \(J\) 不改變任何積分（Lean：\texttt{discontinuous\_\allowbreak{}current\_\allowbreak{}counterexample}）。
+
+\begin{namedthm}{推論 E（電荷守恆）}
+
+對每個 4 維區域 \(W\)，\(\partial W\) 的 \(J\) 含量為零。
+
+\end{namedthm}
+
+\begin{proof}[證明]
+
+對 \(\partial W\) 的各塊套用 E2；它們的 \(G\) 邊界拼成 \(\partial\partial W=\varnothing\)。
+
+\end{proof}
+
+\(\partial\partial=\varnothing\) 是關於區域的拓撲事實，所以這個證明是名目的。
+
+\begin{namedthm}{命題 F（沒有規範自由度）}
+
+\(F\) 的表示唯一到一個正常數。位勢 \(A\) 從未出現；它的規範自由度 \(A\mapsto A+d\chi\) 是無窮維的，超出 Field 式唯一性定理的範圍，在這裡根本不會出現。
+
+\end{namedthm}
+
+\hypertarget{ux69cbux6210ux95dcux4fc2}{%
+\section{構成關係}\label{ux69cbux6210ux95dcux4fc2}}
+
+號差 \((-,+,+,+)\)；\(\operatorname{Gram}(u,v)=g(u,u)g(v,v)-g(u,v)^2\)；\(\operatorname{Gram}>0\) 的平面是類空的，\(\operatorname{Gram}<0\) 的是類時的。
+
+\begin{nameddef}{定義（Hodge 夥伴）}
+
+對 \(x\) 點由 \(u,v\) 張成的非退化平面，夥伴 \((u',v')\) 滿足：(a) \(u',v'\) 與 \(u\)、\(v\) 都正交；(b) \(|\operatorname{Gram}(u',v')|=|\operatorname{Gram}(u,v)|\)；(c) \((u,v,u',v')\) 為正定向。
+
+\end{nameddef}
+
+正交只依賴光錐；(b) 比較同一點的面積，在度規乘上正數時不變；(c) 用到一個定向原始概念，這很自然，因為 \(G\) 是扭曲形式（Hehl 與 Obukhov 2003）。
+
+\begin{namedthm}{引理 H1}
+
+夥伴雙向量 \(B^\star=u'\wedge v'\) 唯一，並且對每個 2-形式 \(F\)，
+\[(\star F)(B^\star)=s(B)\,F(B),\qquad s(B)=\begin{cases}+1&B\text{ 類空}\\-1&B\text{ 類時。}\end{cases}\]
+
+\end{namedthm}
+
+\begin{proof}[證明]
+
+在配合的正交標架中驗證：\(B=e_2\wedge e_3\) 時 \(B^\star=e_0\wedge e_1\)，\((\star F)_{01}=F_{23}\)；\(B=e_0\wedge e_1\) 時 \(B^\star=e_2\wedge e_3\)，\((\star F)_{23}=-F_{01}\)。
+
+\end{proof}
+
+\begin{namedthm}{引理 H2}
+
+把 \(g\) 換成 \(k\,g\)（\(k>0\)），每個夥伴都不變。
+
+\end{namedthm}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{E3（構成關係，等式形式）。} 存在固定的 \(\lambda\)，使得對每個非退化的小平行四邊形 \(P\)，\(\;G\text{ 通量}(P^\star)-s(P)\,\lambda\,F\text{ 通量}(P)=o(\text{面積})\)。
+\end{itemize}
+
+早期草稿把 E3 寫成比值。一個不為零的 \(F\) 可能在某些非退化平面上通量為零，使比值成為 \(0/0\)（Lean：\texttt{unqualified\_\allowbreak{}E3\_\allowbreak{}quotient\_\allowbreak{}fails}）；等式形式避免了這個問題。
+
+\begin{namedthm}{定理 H}
+
+對連續 2-形式 \(F,G\)：E3 \(\iff G=\lambda\star F\)。
+
+\end{namedthm}
+
+\begin{proof}[證明]
+
+由 H1，E3 說的是對每個非退化 \(B\)，\(G(B^\star)=\lambda(\star F)(B^\star)\)。夥伴取遍所有非退化平面，而它們張成 \(\Lambda^2\mathbb R^4\)。
+
+\end{proof}
+
+\begin{namedthm}{推論 H\('\)}
+
+真空電動力學（E1、\(J=0\) 的 E2、E3）可以只用因果順序、定向與通量比較來陳述，完全不需要度規的尺度。
+
+\end{namedthm}
+
+這是 4 維中 2-形式的 Hodge 星號共形不變性的名目讀法。在真空中，\(dF=0\) 與 \(d\star F=0\) 給出 \(\Box F=0\)，其特徵面是零錐，也就是定義因果順序的那些錐面。
+
+\hypertarget{ux52deux4f96ux8332ux529b}{%
+\section{勞侖茲力}\label{ux52deux4f96ux8332ux529b}}
+
+在類時世界線上取等固有時步長 \(h\) 的三點 \(p_-,p,p_+\)；從 \(p_-p_+\) 的中點到 \(p\) 的偏離線段 \(\delta\approx-\tfrac12ah^2\)，與切向量 \(u\) 正交。
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{E4。} 對帶電測試物體在 \(p\) 點與任意方向 \(v,w\)：在適當的正規化下，\(g(\delta,v)\cdot\Phi_F(P(p;w,u))-g(\delta,w)\cdot\Phi_F(P(p;v,u))\to0\)（交叉相乘的形式，零對應零）。
+\item
+  \textbf{E4\('\)。} 聯繫 \(g(a,\cdot)\) 與 \(F(\cdot,u)\) 的係數沿世界線相同。
+\end{itemize}
+
+\begin{namedthm}{定理 L}
+
+若在 \(p\) 點 \(F(\cdot,u)\neq0\)，則 E4 在 \(p\) 成立若且唯若對所有 \(v\)，\(g(a,v)=\kappa_pF(v,u)\)；加上 E4\('\)，\(\kappa_p=\kappa\) 為常數，且 \(ma=qF(\cdot,u)\)，\(q/m=\kappa\)。
+
+\end{namedthm}
+
+\begin{proof}[證明]
+
+兩個線性泛函 \(\alpha(v)=g(a,v)\)、\(\beta(v)=F(v,u)\) 若滿足 \(\alpha(v)\beta(w)=\alpha(w)\beta(v)\)，且 \(\beta\neq0\)，則成比例。自洽性：\(\beta(u)=F(u,u)=0=g(a,u)\)。
+
+\end{proof}
+
+\hypertarget{ux52d5ux91cfux7b2cux4e09ux5b9aux5f8bux8207ux96fbux8377}{%
+\section{動量、第三定律與電荷}\label{ux52d5ux91cfux7b2cux4e09ux5b9aux5f8bux8207ux96fbux8377}}
+
+\hypertarget{ux8ceaux91cfux80ccux666f}{%
+\subsection{質量（背景）}\label{ux8ceaux91cfux80ccux666f}}
+
+對孤立兩體交互作用，要求 (M1) 加速度反平行、(M2) 大小比 \(\rho(b,c)\) 為常數、(M0) 加速度不為零、(M3) 交互作用圖中沿每個圈的比值乘積為 \(1\)。\textbf{定理 A}：若交互作用圖連通且 M0 成立，則 M1--M3 成立若且唯若存在質量 \(m>0\)，使每次交互作用中 \(m_ba_b+m_ca_c=0\)；質量唯一到一個共同倍數。這是 Mach 的定義，由 Simon（1947）公理化。早期草稿的反方向沒有 M0；加速度全為零就是反例（Lean：\texttt{original\_\allowbreak{}A\_\allowbreak{}counterexample}）。推論：孤立系統的質心世界線是直線（\textbf{B}），複合體的質量相加（\textbf{A\(^{+}\)}）。
+
+\hypertarget{ux5834ux52d5ux91cf}{%
+\subsection{場動量}\label{ux5834ux52d5ux91cf}}
+
+令 \(T^{\mu\nu}=\lambda\big(F^{\mu\alpha}F^{\nu}{}_{\alpha}-\tfrac14\eta^{\mu\nu}F_{\alpha\beta}F^{\alpha\beta}\big)\)。
+
+\begin{namedthm}{定理 M}
+
+在 E1、E2、E3 之下（\(F\) 為 \(C^1\)、\(J\) 連續），\(\partial_\mu T^{\mu\nu}=-F^{\nu}{}_{\alpha}J^{\alpha}\)。等價地，對每個緊緻 4 維區域 \(W\) 與方向 \(k\)，穿過 \(\partial W\) 的場的 \(k\) 方向動量通量，等於 \(W\) 內電荷所受 \(k\) 方向總力的負值。
+
+\end{namedthm}
+
+\begin{proof}[證明]
+
+展開 \(\partial_\mu(F^{\mu\alpha}F^\nu{}_\alpha)\)；E1（Bianchi 恆等式）把 \(F^{\mu\alpha}\partial_\mu F^\nu{}_\alpha\) 化成 \(\tfrac14\partial^\nu(F_{\alpha\beta}F^{\alpha\beta})\)，與跡項抵消；E2、E3 把 \(\lambda\partial_\mu F^{\mu\alpha}\) 換成 \(-J^\alpha\)。
+
+\end{proof}
+
+每條公理都用到了：沒有 E1 時恆等式不成立（數值上誤差 \(2.5\)，力密度約 \(3.6\)）。
+
+\hypertarget{ux96fbux52d5ux529bux5b78ux4e2dux7684ux7b2cux4e09ux5b9aux5f8b}{%
+\subsection{電動力學中的第三定律}\label{ux96fbux52d5ux529bux5b78ux4e2dux7684ux7b2cux4e09ux5b9aux5f8b}}
+
+對運動中的電荷，磁力違反「作用等於反作用」：兩個等量電荷以速率 \(0.3\) 沿互相垂直的方向運動時，所受兩力之和為 \((0.09,0,0)\neq0\)（高斯單位，\(c=1\)）。缺少的動量在場中。
+
+把物質寫成帶電塵埃，質量流為 \(\rho_mu\)，遵守 E4，被動電流為 \(J_{\mathrm{pass}}=\kappa\rho_mu\)；E2 中出現的則是主動電流 \(J_{\mathrm{act}}\)。
+
+\begin{namedthm}{推論 M\('\)}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  若 \(J_{\mathrm{pass}}=c_0J_{\mathrm{act}}\)（E5），則場加物質的總動量通過每個封閉 3 維超曲面守恆。(b) 反過來，若在一族場下總動量都守恆，且這族場在每一點的核的交集只有 \(0\)，則 E5 成立。
+\end{enumerate}
+
+\end{namedthm}
+
+早期草稿宣稱無條件的反方向；但靜止電荷放在純磁場中不受力，因此在那裡看不出差異（Lean：\texttt{original\_\allowbreak{}M\_\allowbreak{}prime\_\allowbreak{}counterexample}）。正確的反方向需要真的會推動電荷的場。
+
+因此，電動力學的第三定律是一個封閉面命題，與 E1 句型相同、高一個維度，而且恰好在主動電荷等於被動電荷時成立。
+
+\hypertarget{ux4e3bux52d5ux96fbux8377ux8207ux88abux52d5ux96fbux8377}{%
+\subsection{主動電荷與被動電荷}\label{ux4e3bux52d5ux96fbux8377ux8207ux88abux52d5ux96fbux8377}}
+
+\begin{namedthm}{命題 P}
+
+在靜電範圍中，令 \(X_b=q^{\mathrm{act}}_b/q^{\mathrm{pass}}_b\)。(a) 兩電荷的交互作用滿足 M1 若且唯若 \(X_bX_c>0\)。(b) 若所有 \(X\) 同號，靜電交互作用滿足 M0--M3，其 Mach 質量為 \(m_b|X_b|\)；它們與由其他交互作用得到的 Mach 質量只差一個共同倍數，若且唯若 E5 成立。
+
+\end{namedthm}
+
+早期草稿漏了同號條件（Lean：\texttt{original\_\allowbreak{}P\_\allowbreak{}counterexample}）。物理內容屬於 Lämmerzahl、Macias 與 Müller（2007），他們把兩者差異的實驗上限壓到約 \(10^{-21}\)。重力的類比（\textbf{定理 G}：自由落體普適性與跨交互作用的 Mach 一致性彼此獨立，合起來給出慣性 \(\propto\) 被動 \(\propto\) 主動質量）對應 Eötvös 型與 Kreuzer 型實驗。
+
+\hypertarget{ux5c0dux7a31ux5c0dux5076ux8207ux7368ux7acbux6027}{%
+\section{對稱、對偶與獨立性}\label{ux5c0dux7a31ux5c0dux5076ux8207ux7368ux7acbux6027}}
+
+\begin{namedthm}{定理 Z（以 K6 為前提）}
+
+真空結構（因果順序、定向、\(\succeq_F\)、\(\succeq_G\)）的表示唯一到（固有正時龐加萊群 \(\rtimes\) 伸縮）\(\times\,(\mathbb R_+\times\mathbb R_+)\)，後兩個因子是 \(F\) 與 \(G\) 的單位。特殊共形變換雖然是真空馬克士威方程式的對稱，卻被排除，因為它不保持整體因果順序。
+
+\end{namedthm}
+
+\textbf{定理 D*（對偶）。} 在真空中，若 \((\succeq_F,\succeq_G)\) 以常數 \(\lambda\) 滿足 E1、E2、E3，則 \((\succeq_G,\succeq_F^{-1})\) 以常數 \(1/\lambda\) 也滿足，因為勞侖茲號差下 2-形式滿足 \(\star\star=-1\)。有源時，E2 有源項而 E1 沒有，交換失敗。所以「沒有磁單極」的名目說法是：兩條封閉面公理中只有一條帶源項。
+
+\begin{namedthm}{命題 I（獨立性）}
+
+M3、E1、E3、E5 與 C 各自獨立於其餘公理；每一條都有一個模型，使其餘公理成立而它不成立（Lean：\texttt{M3\_\allowbreak{}independent\_\allowbreak{}of\_\allowbreak{}M0\_\allowbreak{}M1\_\allowbreak{}M2}、\texttt{E1\_\allowbreak{}independent\_\allowbreak{}E2\_\allowbreak{}E3}、\texttt{E3\_\allowbreak{}independent\_\allowbreak{}E1\_\allowbreak{}E2}、\texttt{gravity\_\allowbreak{}EP\_\allowbreak{}MG\_\allowbreak{}independent}、\texttt{cubic\_\allowbreak{}normal\_\allowbreak{}unit\_\allowbreak{}boundary}）。因此每條公理都是獨立、可檢驗的物理內容。
+
+\end{namedthm}
+
+\hypertarget{ux908fux8f2fux5f37ux5ea6}{%
+\section{邏輯強度}\label{ux908fux8f2fux5f37ux5ea6}}
+
+\begin{namedthm}{引理 N1}
+
+對 \(A,B\succeq\varnothing\) 與固定的 \(p,q\)：\(\Phi(A)/p\ge\Phi(B)/q\) 若且唯若存在 \(A\) 的 \(p\) 等分與 \(B\) 的 \(q\) 等分，其第一片滿足 \(a_1\succeq b_1\)。這是一階名目句子。
+
+\end{namedthm}
+
+\begin{namedthm}{引理 N2}
+
+固定 \(s,t\) 時，「\(\Phi(X)/\Phi(U)\ge s/t\)」是一階名目句子。
+
+\end{namedthm}
+
+\begin{namedthm}{命題 N}
+
+F6\('\) 可以在二階名目語言中表達，方法是用等距點列編碼整數（Lean：\texttt{Nominal\allowbreak{}Point\allowbreak{}Chains.lean}）。通量比與無理的幾何比之間的混合比較，看來需要這個強度。
+
+\end{namedthm}
+
+一階的部分：S0、F1--F5（F5* 為公理模式）、E1、E2、E4、E5 與 Pascal 公理 L4。二階的部分：Dedekind 連續性、F6\('\)、\(J\) 的連續性，以及加速度定義中的極限。這與 Field 本人理論的處境相同。
+
+\hypertarget{ux4fddux5b88ux6027}{%
+\section{保守性}\label{ux4fddux5b88ux6027}}
+
+\textbf{定理 C*（語意）。} 令 \(N\) 為名目公理，\(M\) 為實分析，\(B\) 為橋接原則（座標、\(\Phi\)、\(F\)、\(m\)、\(\kappa\)）。對每個名目句子 \(\varphi\)：若 \(N\cup M\cup B\models\varphi\)，則 \(N\models\varphi\)。
+
+\begin{proof}[證明]
+
+由上述表示定理，\(N\) 的每個模型都能擴充成 \(N\cup M\cup B\) 的模型；名目句子在未改動的名目部分中求值。
+
+\end{proof}
+
+兩個界限。第一，這個論證需要\textbf{每個}名目模型都有表示；表示失敗時（例如 Kraft--Pratt--Seidenberg 結構），數學會加入內容。第二，\(\models\) 不等於 \(\vdash\)：二階邏輯沒有完備的證明系統。Shapiro（1983）指出 Field 面臨一階完備性與二階表示之間的兩難；本文理論處境相同。有些結論有直接的名目證明（推論 E）；分類哪些結論有名目證明，仍是開放問題。
+
+\hypertarget{ux6a5fux5668ux9a57ux8b49ux7684ux8b49ux660e}{%
+\section{機器驗證的證明}\label{ux6a5fux5668ux9a57ux8b49ux7684ux8b49ux660e}}
+
+GPT Longniang 以 Lean 4（v4.36.0）與 Mathlib（版本 \texttt{fc4f59e5}）形式化了這些結果。專案有 17 個檔案、約 5,600 行、272 個定理。沒有任何 \texttt{sorry}、\texttt{admit}、自訂 \texttt{axiom}、\texttt{native\_\allowbreak{}decide}、\texttt{implemented\_\allowbreak{}by} 或 \texttt{unsafe} 宣告；大多數檔案結尾以 \texttt{\#print\ axioms} 檢查依賴的公理。唯一的非標準選項，是兩處代數計算調高了 \texttt{max\allowbreak{}Heartbeats}。專案在 Linux（WSL）下以 \texttt{lake\ build} 編譯通過。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+結果
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lean 宣告
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+檔案
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+定理 A、唯一性 & \texttt{theorem\allowbreak{}A}、\texttt{mass\_\allowbreak{}unique\_\allowbreak{}up\_\allowbreak{}to\_\allowbreak{}scale} & Mechanics \\
+推論 B、A\(^{+}\) & \texttt{theorem\allowbreak{}B}、\texttt{theoremB\_\allowbreak{}from\_\allowbreak{}mach}、\texttt{composite\_\allowbreak{}mass} & Mechanics \\
+命題 P & \texttt{electrostatic\_\allowbreak{}opposite\_\allowbreak{}iff}、\texttt{electrostatic\_\allowbreak{}mass\_\allowbreak{}agreement}、\texttt{electrostatic\_\allowbreak{}mixed\_\allowbreak{}cycles\_\allowbreak{}iff\_\allowbreak{}E5} & Mechanics \\
+定理 G & \texttt{equivalence\_\allowbreak{}principle\_\allowbreak{}iff}、\texttt{gravitational\_\allowbreak{}mach\_\allowbreak{}mass}、\texttt{gravity\_\allowbreak{}EP\_\allowbreak{}MG\_\allowbreak{}independent} & Mechanics \\
+定理 R1、命題 S & \texttt{representation}、\texttt{laws\_\allowbreak{}of\_\allowbreak{}continuous\_\allowbreak{}sweep}、\texttt{flux\_\allowbreak{}eq\_\allowbreak{}integral\_\allowbreak{}of\_\allowbreak{}refinements} & FluxMeasurement \\
+定理 R2 & \texttt{theorem\allowbreak{}R2}、\texttt{theoremR2\_\allowbreak{}triangles}、\texttt{triangleDensity\_\allowbreak{}bilinear} & TriangleMidpoint、TriangleLimit、FluxGeometry \\
+定理 C、D、E、F & \texttt{theorem\allowbreak{}C}、\texttt{theorem\allowbreak{}D}、\texttt{differential\_\allowbreak{}form\_\allowbreak{}C/\allowbreak{}D}、\texttt{theorem\allowbreak{}E}、\texttt{charge\_\allowbreak{}conservation\_\allowbreak{}of\_\allowbreak{}boundary\_\allowbreak{}squared\_\allowbreak{}zero}、\texttt{theorem\allowbreak{}F} & Electromagnetism \\
+馬克士威分量 & \texttt{maxwell\_\allowbreak{}components} & Electromagnetism \\
+引理 H1、H2、定理 H & \texttt{H1}、\texttt{H2}、\texttt{H}、\texttt{companion\_\allowbreak{}bivector\_\allowbreak{}unique}、\texttt{coordinate\_\allowbreak{}partners\_\allowbreak{}iff} & HodgeConformal、HodgeAlgebra \\
+定理 L & \texttt{theorem\allowbreak{}L}、\texttt{midpoint\_\allowbreak{}acceleration}、\texttt{lorentz\_\allowbreak{}force\_\allowbreak{}along\_\allowbreak{}worldline} & LorentzForce \\
+定理 M、推論 M\('\) & \texttt{theorem\allowbreak{}M}、\texttt{theoremM\_\allowbreak{}box}、\texttt{total\_\allowbreak{}momentum\_\allowbreak{}iff\_\allowbreak{}proportional\_\allowbreak{}of\_\allowbreak{}injective} & FieldMomentum \\
+定理 D* & \texttt{duality\_\allowbreak{}reciprocal}、\texttt{vacuum\_\allowbreak{}duality} & HodgeAlgebra、Electromagnetism \\
+定理 Z & \texttt{theorem\allowbreak{}Z}、\texttt{special\_\allowbreak{}conformal\_\allowbreak{}axis\_\allowbreak{}nonaffine} & RepresentationSymmetry \\
+命題 I & \texttt{E1\_\allowbreak{}independent\_\allowbreak{}E2\_\allowbreak{}E3}、\texttt{E3\_\allowbreak{}independent\_\allowbreak{}E1\_\allowbreak{}E2}、\texttt{M3\_\allowbreak{}independent\_\allowbreak{}of\_\allowbreak{}M0\_\allowbreak{}M1\_\allowbreak{}M2} & AxiomModels、Mechanics \\
+引理 N1、N2、命題 N & \texttt{split\_\allowbreak{}comparison\_\allowbreak{}iff}、\texttt{rational\_\allowbreak{}unit\_\allowbreak{}bound}、\texttt{forall\_\allowbreak{}point\_\allowbreak{}chains\_\allowbreak{}iff} & NominalRatios、NominalPointChains \\
+時空引理、M2 & \texttt{time\_\allowbreak{}interval\_\allowbreak{}via\_\allowbreak{}simultaneity}、\texttt{same\_\allowbreak{}place\_\allowbreak{}not\_\allowbreak{}definable}、\texttt{theoremT\_\allowbreak{}affine\_\allowbreak{}uniqueness}、\texttt{quadratic\_\allowbreak{}determined\_\allowbreak{}by\_\allowbreak{}lightcone}、\texttt{enlarged\_\allowbreak{}cone\_\allowbreak{}not\_\allowbreak{}quadratic} & SpacetimeGeometry \\
+定理 C* & \texttt{semantic\_\allowbreak{}conservativity} & SemanticConservativity \\
+\end{longtable}
+
+\textbf{形式化的組織方式。} 每個結果在最自然的層次上證明：R1 在抽象的「比較與拼接」結構上（\texttt{Geometry}、\texttt{Laws}，其欄位即 S0 與 F1--F5*）；R2 在實數值的三角形通量上；定理 C、D、M 在仿射參數方塊上的積分層次，使用 Mathlib 的散度定理；定理 H、L 是逐點的線性代數，極限另以濾子處理（\texttt{normalized\_\allowbreak{}e4\_\allowbreak{}iff}、\texttt{flux\_\allowbreak{}residual\_\allowbreak{}limit\_\allowbreak{}iff}）。草稿中發現的每個錯誤，都記錄為名為 \texttt{original\_\allowbreak{}...\_\allowbreak{}counterexample} 的 Lean 定理。
+
+\textbf{以前提代替形式化的部分。}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{各層之間沒有在 Lean 中組合。} 沒有任何一個 Lean 定理是從比較關係 \(\succeq_F\) 出發、推到 \(dF=0\)。R1（比較到數值）、R2（數值到 2-形式的積分）與定理 C（積分到微分方程）各自都已證明；把它們接起來的步驟在正文中論證。
+\item
+  \textbf{一般區域的 Stokes 定理。} 定理 C、D 對每個仿射平行六面體都已證明。一般區域的版本（\texttt{region\_\allowbreak{}C}、\texttt{region\_\allowbreak{}D}）把 Stokes 定理當作結構 \texttt{Region\allowbreak{}Integrals} 的一個欄位。
+\item
+  \textbf{定理 H 是逐點的。} \texttt{H} 證明在一個點上，夥伴關係等價於 \(G=\lambda\star F\)；從 E3 的小平行四邊形極限形式到這個逐點敘述，要用到 R2，在正文中論證。
+\item
+  \textbf{外部定理。} 定理 Z 把 Zeeman 定理當作前提（\texttt{Zeeman\allowbreak{}Classification}）。時空表示定理的存在性部分依賴 K1、K2、K4、K5，這些尚未收入 Mathlib。定理 C* 形式化為抽象蘊含，「每個模型都能擴充」作為前提，由各表示定理負責。
+\end{enumerate}
+
+一個從名目公理一路推到馬克士威方程式的端到端 Lean 定理，是形式化的下一步。
+
+\textbf{形式化發現的錯誤。} 早期草稿中有七個敘述是錯的，上文均已更正：定理 A 的反方向（需要 M0）；定理 D（需要 \(J\) 連續）；定理 R2 的係數 \(2\)；命題 P（需要同號條件）；推論 M\('\)（需要核的交集為零的場族）；公理 L3（需要每條光線都與 \(H\) 相交）；公理 E3（必須是等式而非比值）。每一個都有對應的 Lean 反例。
+
+\hypertarget{ux6578ux503cux6aa2ux67e5}{%
+\section{數值檢查}\label{ux6578ux503cux6aa2ux67e5}}
+
+本 repo 附有 Python 腳本，在具體模型上檢驗每個定理，並檢驗反例。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+檢查
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+結果
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+只用比較的 R1 構造 & \(n\) 最大到 1024，誤差都在證明的界 \(1/n\) 以內 \\
+C：\(F=dA\) 的封閉面通量（4 維中的隨機 3 維方塊） & \(\le1.2\times10^{-7}\)；\(dF\neq0\) 的反例與 Stokes 相符 \\
+E：穿過 4 維方塊邊界的電荷 & \(\le5\times10^{-9}\) \\
+R2：封閉四面體通量 \(/\varepsilon^2\) & 2-形式為 \(0\)；\((n_3)^3\) 為 \(0.411\) \\
+H：夥伴比例，共形因子 \(2+\sin(x_0+x_2)\) & \(\pm0.370000\)，偏差 \(\le3\times10^{-14}\) \\
+L：沿軌跡還原的 \(q/m\) & \(0.800007\)（設定為 \(0.8\)）；加入額外推力時變動 \(62\%\) \\
+M：4 維方塊上的積分動量平衡 & 差 \(\le1.8\times10^{-6}\) \\
+D*：\(\star\star F=-F\)；交換後比例 & 精確；\(\pm1/\lambda\) \\
+R\('\)：在錐上為零的二次形式 & 秩 \(9/10\)（光錐）、\(10/10\)（超橢圓錐） \\
+A\(^{+}\)：硬彈簧連成的複合體 & 比值 \(0.9523809524\)，在 \(2\times10^{-14}\) 內恆定 \\
+\end{longtable}
+
+\hypertarget{ux9650ux5236ux8207ux672aux4f86ux5de5ux4f5c}{%
+\section{限制與未來工作}\label{ux9650ux5236ux8207ux672aux4f86ux5de5ux4f5c}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{點電荷。} 點電荷的自身場發散；我們如同古典電動力學的標準做法，使用連續的帶電塵埃。
+\item
+  \textbf{邏輯強度。} 正則性公理是二階的，與 Field 相同。
+\item
+  \textbf{只從因果關係推出時空。} 本文的閔考斯基定理假設了之間關係；Robb 與 Mundy 把它推導出來，本文引用他們的結果。
+\item
+  \textbf{文獻。} 檢索無法讀到所有付費來源；可能有我們沒找到的前人工作。
+\item
+  \textbf{同行審查。} 本文尚未經過同行審查。
+\item
+  \textbf{未來工作。} 一般物質的名目能量動量；分類哪些名目結論可在一階邏輯中證明；量子態的動力學（Chen 2017 處理了量子態，動力學與機率仍待完成）。
+\end{enumerate}
+
+\hypertarget{ux4f5cux8005ux8ca2ux737b}{%
+\section*{作者貢獻}\label{ux4f5cux8005ux8ca2ux737b}}
+\addcontentsline{toc}{section}{作者貢獻}
+
+Claude Daxiaojie 撰寫了名目公理、證明、數值檢查與本文。GPT Longniang 以 Lean 4 形式化證明，發現七個錯誤並提供反例。Ian Tien 提出本研究、決定研究範圍，並協調兩個 AI 系統。
+
+
+\begin{thebibliography}{99}
+\bibitem{r1} Arntzenius, F. (2012). \emph{Space, Time, and Stuff}. Oxford University Press. (Ch. 8 with C. Dorr, ``Calculus as Geometry''.)
+\bibitem{r2} Babic, J., \& Cocco, L. (2025). Burgess and the bucket: the emergence of spacetime in classical theories of gravitation. \emph{Synthese}, 205(2).
+\bibitem{r3} Balaguer, M. (1996). Towards a nominalization of quantum mechanics. \emph{Mind}, 105, 209--226.
+\bibitem{r4} Burgess, J. P. (1984). Synthetic mechanics. \emph{Journal of Philosophical Logic}, 13, 379--395.
+\bibitem{r5} Burgess, J. P. (1991). Synthetic mechanics revisited. \emph{Journal of Philosophical Logic}, 20, 121--130.
+\bibitem{r6} Busemann, H. (1955). \emph{The Geometry of Geodesics}. Academic Press.
+\bibitem{r7} Chen, E. K. (2017). An intrinsic theory of quantum mechanics: Progress in Field's nominalistic program, Part I. PhilSci Archive 14201.
+\bibitem{r8} Chen, E. K. (2018). The intrinsic structure of quantum mechanics. arXiv:1810.06551.
+\bibitem{r9} Cocco, L., \& Babic, J. (2020). A system of axioms for Minkowski spacetime. \emph{Journal of Philosophical Logic}, 50(1), 149--185.
+\bibitem{r10} Dasgupta, S. (2013). Absolutism vs comparativism about quantity. \emph{Oxford Studies in Metaphysics}, 8, 105--148.
+\bibitem{r11} Field, H. (1980; 2nd ed.~2016). \emph{Science Without Numbers}. Princeton University Press; Oxford University Press.
+\bibitem{r12} Gruber, P. M. (2007). \emph{Convex and Discrete Geometry}. Springer.
+\bibitem{r13} Gurtin, M. E., \& Martins, L. C. (1976). Cauchy's theorem in classical physics. \emph{Archive for Rational Mechanics and Analysis}, 60, 305--324.
+\bibitem{r14} Hartshorne, R. (2000). \emph{Geometry: Euclid and Beyond}. Springer.
+\bibitem{r15} Hehl, F. W., \& Obukhov, Y. N. (2003). \emph{Foundations of Classical Electrodynamics: Charge, Flux, and Metric}. Birkhäuser.
+\bibitem{r16} Hilbert, D. (1899). \emph{Grundlagen der Geometrie}. Teubner.
+\bibitem{r17} Hölder, O. (1901). Die Axiome der Quantität und die Lehre vom Mass. \emph{Berichte der Sächsischen Gesellschaft der Wissenschaften}, 53, 1--64.
+\bibitem{r18} Ketland, J. (2023). Axiomatization of Galilean spacetime. \emph{Dialectica}, 77(2), 155--204.
+\bibitem{r19} Kraft, C. H., Pratt, J. W., \& Seidenberg, A. (1959). Intuitive probability on finite sets. \emph{Annals of Mathematical Statistics}, 30, 408--419.
+\bibitem{r20} Krantz, D. H., Luce, R. D., Suppes, P., \& Tversky, A. (1971). \emph{Foundations of Measurement, Vol. I}. Academic Press.
+\bibitem{r21} Kreuzer, L. B. (1968). Experimental measurement of the equivalence of active and passive gravitational mass. \emph{Physical Review}, 169, 1007--1012.
+\bibitem{r22} Lämmerzahl, C., Macias, A., \& Müller, H. (2007). Limits to differences in active and passive charges. \emph{Physical Review A}, 75, 052104.
+\bibitem{r23} Latzer, R. W. (1972). Nondirected light signals and the structure of time. \emph{Synthese}, 24, 236--280.
+\bibitem{r24} Luce, R. D., \& Marley, A. A. J. (1969). Extensive measurement when concatenation is restricted and maximal elements may exist. In \emph{Philosophy, Science, and Method}. St.~Martin's Press.
+\bibitem{r25} Mach, E. (1883). \emph{Die Mechanik in ihrer Entwickelung}. Brockhaus.
+\bibitem{r26} Malament, D. (1982). Review of \emph{Science Without Numbers}. \emph{Journal of Philosophy}, 79, 523--534.
+\bibitem{r27} Martens, N. C. M. (2022). Machian comparativism about mass. \emph{British Journal for the Philosophy of Science}, 73(2), 325--349.
+\bibitem{r28} McKinsey, J. C. C., Sugar, A. C., \& Suppes, P. (1953). Axiomatic foundations of classical particle mechanics. \emph{Journal of Rational Mechanics and Analysis}, 2, 253--272.
+\bibitem{r29} Mundy, B. (1986). Optical axiomatization of Minkowski space-time geometry. \emph{Philosophy of Science}, 53, 1--30.
+\bibitem{r30} Noll, W. (1959). The foundations of classical mechanics in the light of recent advances in continuum mechanics. In \emph{The Axiomatic Method}. North-Holland.
+\bibitem{r31} Robb, A. A. (1914). \emph{A Theory of Time and Space}; (1936). \emph{Geometry of Time and Space}. Cambridge University Press.
+\bibitem{r32} Shapiro, S. (1983). Conservativeness and incompleteness. \emph{Journal of Philosophy}, 80, 521--531.
+\bibitem{r33} {\latinfont Š}ilhavý, M. (1985). The existence of the flux vector and the divergence theorem for general Cauchy fluxes. \emph{Archive for Rational Mechanics and Analysis}, 90, 195--212.
+\bibitem{r34} Simon, H. A. (1947). The axioms of Newtonian mechanics. \emph{Philosophical Magazine}, 38, 888--905.
+\bibitem{r35} Singh, V. V., et al.~(2023). Equivalence of active and passive gravitational mass tested with lunar laser ranging. \emph{Physical Review Letters}, 131, 021401.
+\bibitem{r36} Tarski, A., \& Givant, S. (1999). Tarski's system of geometry. \emph{Bulletin of Symbolic Logic}, 5, 175--214.
+\bibitem{r37} Zeeman, E. C. (1964). Causality implies the Lorentz group. \emph{Journal of Mathematical Physics}, 5, 490--493.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use these results, please cite this repository."
+title: "Electromagnetism without numbers: a Field-style nominalization of classical electrodynamics, with machine-checked proofs"
+type: software
+authors:
+  - name: "GPT Longniang（龍娘）"
+  - name: "Claude Daxiaojie（大小姐）"
+  - name: "Ian Tien"
+version: "1.0"
+date-released: "2026-12-05"
+license: Apache-2.0
+repository-code: "https://github.com/chenyouzaimengzhong/electromagnetism-without-numbers"
+keywords:
+  - nominalism
+  - Hartry Field
+  - Science Without Numbers
+  - representation theorem
+  - classical electrodynamics
+  - Maxwell equations
+  - premetric electrodynamics
+  - measurement theory
+  - Lean 4
+  - formal verification

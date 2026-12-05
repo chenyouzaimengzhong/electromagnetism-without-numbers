@@ -1,0 +1,78 @@
+name = "FieldPhysics"
+version = "0.1.0"
+defaultTargets = [
+  "Mechanics",
+  "Electromagnetism",
+  "FluxMeasurement",
+  "FluxGeometry",
+  "TriangleLimit",
+  "HodgeAlgebra",
+  "HodgeConformal",
+  "TriangleSubdivision",
+  "TriangleMidpoint",
+  "LorentzForce",
+  "FieldMomentum",
+  "NominalRatios",
+  "NominalPointChains",
+  "RepresentationSymmetry",
+  "SpacetimeGeometry",
+  "AxiomModels",
+  "SemanticConservativity",
+]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "Mechanics"
+
+[[lean_lib]]
+name = "Electromagnetism"
+
+[[lean_lib]]
+name = "FluxMeasurement"
+
+[[lean_lib]]
+name = "FluxGeometry"
+
+[[lean_lib]]
+name = "TriangleLimit"
+
+[[lean_lib]]
+name = "HodgeAlgebra"
+
+[[lean_lib]]
+name = "HodgeConformal"
+
+[[lean_lib]]
+name = "TriangleSubdivision"
+
+[[lean_lib]]
+name = "TriangleMidpoint"
+
+[[lean_lib]]
+name = "LorentzForce"
+
+[[lean_lib]]
+name = "FieldMomentum"
+
+[[lean_lib]]
+name = "NominalRatios"
+
+[[lean_lib]]
+name = "NominalPointChains"
+
+[[lean_lib]]
+name = "RepresentationSymmetry"
+
+[[lean_lib]]
+name = "SpacetimeGeometry"
+
+[[lean_lib]]
+name = "AxiomModels"
+
+[[lean_lib]]
+name = "SemanticConservativity"

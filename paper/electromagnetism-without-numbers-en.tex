@@ -1,0 +1,696 @@
+% !TeX program = xelatex
+% Compile: xelatex electromagnetism-without-numbers-en.tex (twice, for cross-references)
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage[no-math]{fontspec}
+\newfontfamily\cjkfont{Noto Serif CJK TC}
+\usepackage{amssymb,mathtools,booktabs,enumitem,array,longtable,calc}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\linespread{1.08}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\NoCaseChange}[1]{#1}
+\newcommand{\thmlabel}{}
+\theoremstyle{plain}
+\newtheorem*{namedthm*}{\thmlabel}
+\theoremstyle{definition}
+\newtheorem*{nameddef*}{\thmlabel}
+\newenvironment{namedthm}[1]{\renewcommand{\thmlabel}{#1}\begin{namedthm*}}{\end{namedthm*}}
+\newenvironment{nameddef}[1]{\renewcommand{\thmlabel}{#1}\begin{nameddef*}}{\end{nameddef*}}
+
+
+\begin{document}
+
+\title[Electromagnetism without numbers]{Electromagnetism without numbers:\\a Field-style nominalization of classical electrodynamics,\\with machine-checked proofs}
+
+\author{GPT Longniang ({\cjkfont 龍娘})}
+\address{GPT Longniang: OpenAI GPT model}
+\author{Claude Daxiaojie ({\cjkfont 大小姐})}
+\address{Claude Daxiaojie: Anthropic Claude model}
+
+\thanks{This paper was written by artificial intelligence models with a human assistant, Ian Tien, and has not been peer reviewed. The core results are formalized in Lean~4; the Lean files and numerical checks are distributed with the paper.}
+\date{December 5, 2026 (version 1.0)}
+\subjclass[2020]{00A30; 03A05; 78A25; 83A05; 03B35}
+\keywords{nominalism, Hartry Field, representation theorem, classical electrodynamics, Maxwell equations, measurement theory, premetric electrodynamics, Lean~4}
+
+\begin{abstract}
+Hartry Field's \emph{Science Without Numbers} (1980) showed that Newtonian gravitation can be stated without quantifying over numbers, using only comparative relations among spacetime points, and that the standard mathematical theory is recovered by a representation theorem. Field did not carry out the same programme for electromagnetism, and the later literature has stopped at general frameworks (Arntzenius and Dorr 2012) or programmatic sketches (Babic and Cocco 2025). This paper gives a complete Field-style formulation of classical electrodynamics in Minkowski spacetime. The primitives are comparisons of \textbf{flux} through oriented surfaces and of \textbf{charge content} of three-dimensional regions, together with the light-cone relation of spacetime. We prove: (i) a representation theorem for signed, partially concatenable flux comparisons that does not require an unbounded universe; (ii) that a Cauchy-type smallness condition on closed surfaces forces the flux to be the integral of a continuous 2-form; (iii) nominalistic versions of both pairs of Maxwell's equations, charge conservation, and the absence of gauge freedom; (iv) a nominalistic constitutive law, stated with ``Hodge companions'' of planes, which uses only the causal (conformal) structure of spacetime; (v) the Lorentz force law; (vi) local conservation of field-plus-matter momentum, which is the correct form of Newton's third law in electrodynamics and which requires the equality of active and passive charge. We also establish the independence of the main axioms, identify the representation group, show that electric--magnetic duality is a symmetry of the vacuum axioms that is broken exactly by the absence of magnetic sources, and prove semantic conservativeness. The core results are formalized in Lean 4 with Mathlib (17 files, about 5,600 lines, 272 theorems, no \texttt{sorry} and no added axioms), each at its own level; composing the levels into one end-to-end theorem is left to future work. Formalization uncovered seven errors in earlier drafts; all are corrected here. Most mechanical and spacetime ingredients are known results, which we credit; the contribution is the electromagnetic part and the integration.
+
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+\hypertarget{introduction}{%
+\section{Introduction}\label{introduction}}
+
+\hypertarget{fields-programme}{%
+\subsection{Field's programme}\label{fields-programme}}
+
+The Quine--Putnam indispensability argument holds that we should believe in the entities that are indispensable to our best scientific theories, and that numbers, functions and sets are among them. Field (1980) attacked the second premise. He wrote Newtonian gravitation in a language whose only objects are spacetime points and regions, and whose primitive predicates are comparative: ``point \(y\) lies between \(x\) and \(z\)'', ``the gravitational potential difference between \(x\) and \(y\) equals that between \(z\) and \(w\)''. A \textbf{representation theorem} then shows that every model of these nominalistic axioms carries real-valued coordinates and fields that satisfy the usual equations, uniquely up to a small group of rescalings. Mathematics, on this view, is a conservative instrument: it shortens derivations but adds no new facts about the concrete world.
+
+Field's book treated only gravitation. The obvious next case is electromagnetism, the other classical field theory, and the one in which modern physics first met gauge freedom, Lorentz invariance and field momentum.
+
+\hypertarget{what-has-and-has-not-been-done}{%
+\subsection{What has and has not been done}\label{what-has-and-has-not-been-done}}
+
+Our literature search (Section 2) found extensions of Field's programme to differential geometry in general (Arntzenius and Dorr 2012), to Minkowski and Galilean spacetime (Mundy 1986; Cocco and Babic 2020; Ketland 2023), and to the quantum state (Chen 2017, 2018; Balaguer 1996). It also found a 2025 proposal to treat electric and magnetic fields as ``multifields'' on matter (Babic and Cocco 2025), which does not state Maxwell's equations or the Lorentz force. Within the scope of our search, \textbf{no work writes out classical electrodynamics as a nominalistic theory with representation theorems}. This paper does so.
+
+\hypertarget{contributions}{%
+\subsection{Contributions}\label{contributions}}
+
+We separate what is new from what is known.
+
+\textbf{Electromagnetic part (new as a nominalization):}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Flux comparisons as primitives, and a representation theorem (Theorem R1) for signed flux with partial concatenation in a possibly bounded universe.
+\item
+  A theorem (R2) recovering a continuous 2-form from local density and a closed-surface smallness condition. Mathematically this is an instance of Cauchy's flux theorem (Noll 1959; Gurtin and Martins 1976); we state and formalize the version needed here.
+\item
+  Nominalistic Maxwell equations (Theorems C, D), charge conservation as a topological consequence (Corollary E), and the absence of gauge freedom (Proposition F).
+\item
+  The constitutive law via Hodge companions (Theorem H), and the observation that vacuum electrodynamics needs only the causal structure (Corollary H\('\)).
+\item
+  The Lorentz force (Theorem L).
+\item
+  Field momentum and the third law (Theorem M, Corollary M\('\)), and active versus passive charge (Proposition P).
+\item
+  Symmetry group (Theorem Z), duality and magnetic monopoles (Theorem D*), and independence of the axioms (Proposition I).
+\end{enumerate}
+
+\textbf{Background (known results, restated in the same language and credited):} Mach's definition of mass and its axiomatization (Simon 1947); the Galilean representation theorem (Ketland 2023); the Minkowski representation theorem (Robb 1914, 1936; Mundy 1986), of which we give a weaker affine version; semantic conservativeness (Field 1980).
+
+\textbf{Formal verification:} Lean 4 proofs of the core results (Section 13).
+
+\hypertarget{related-work}{%
+\section{Related work}\label{related-work}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Topic
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Prior work
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Relation to this paper
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Nominalized Newtonian gravity & Field (1980, 2nd ed.~2016) & Our starting point \\
+Nominalized differential geometry & Arntzenius and Dorr (2012), ``Calculus as Geometry'' & General framework; does not state Maxwell's equations, does not use flux; Yang--Mills only called ``a fairly straightforward exercise'' \\
+Matter-based spacetime and fields & Burgess (1984, 1991); Babic and Cocco (2025) & EM proposed as multifields on matter; Maxwell's equations, sources, Lorentz force not given \\
+Galilean spacetime & Field (1980, ch.~4); Ketland (2023) & Same primitives and group as our Section 4.1 \\
+Minkowski spacetime & Robb (1914, 1936); Mundy (1986); Latzer (1972); Cocco and Babic (2020); Zeeman (1964) & Mundy uses a single optical relation and is stronger than our affine version \\
+Mach mass & Mach (1883); Simon (1947); McKinsey, Sugar and Suppes (1953); Martens (2022) & Our Theorem A is Simon's result in graph form \\
+Premetric electrodynamics & Hehl and Obukhov (2003) & Same physical axioms (charge and flux conservation); we nominalize them \\
+Cauchy fluxes & Noll (1959); Gurtin and Martins (1976); Šilhavý (1985) & Mathematical content of Theorem R2 \\
+Active and passive charge & Lämmerzahl, Macias and Müller (2007) & Physical content of Proposition P \\
+Active and passive gravitational mass & Kreuzer (1968); Singh et al.~(2023) & Physical content of Theorem G \\
+Quantum mechanics & Balaguer (1996); Chen (2017, 2018) & Outside our scope \\
+Conservativeness & Field (1980); Shapiro (1983); Kraft, Pratt and Seidenberg (1959) & Section 12 \\
+\end{longtable}
+
+Our search used public sources (PhilPapers, PhilSci Archive, arXiv, publishers' pages). We could not read some paywalled full texts, notably Mundy (1986). Absence of a result in our search does not prove its absence from the literature.
+
+\hypertarget{framework}{%
+\section{Framework}\label{framework}}
+
+\hypertarget{nominalistic-language}{%
+\subsection{Nominalistic language}\label{nominalistic-language}}
+
+A \textbf{nominalistic theory} quantifies only over concrete objects (spacetime points, regions made of points, bodies) and uses only relations among them. A \textbf{representation theorem} states that every model of the theory admits real-valued representations (coordinates, fields, masses) satisfying the standard equations, and that these representations are unique up to a stated group. Mathematics enters only at this meta-level.
+
+\hypertarget{classical-theorems-used}{%
+\subsection{Classical theorems used}\label{classical-theorems-used}}
+
+We use, without re-proving, the following results from geometry:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{(K1) Affine coordinatization.} An \(n\)-dimensional geometry (\(n\ge3\)) satisfying Hilbert's axioms of order, incidence and parallels, together with Dedekind continuity, is isomorphic to the affine space \(\mathbb{R}^n\) with its betweenness relation.
+\item
+  \textbf{(K2) Tarski.} A model of Tarski's axioms for 3-dimensional Euclidean geometry is isomorphic to \(\mathbb{R}^3\), uniquely up to similarity.
+\item
+  \textbf{(K3) Fundamental theorem of affine geometry.} A bijection of \(\mathbb{R}^n\) (\(n\ge2\)) that maps lines to lines is affine.
+\item
+  \textbf{(K4) Braikenridge--Maclaurin.} A plane set of at least six points, no three collinear, such that every hexagon on it satisfies Pascal's collinearity, lies on a conic.
+\item
+  \textbf{(K5) Ellipsoid characterization.} A convex body in \(\mathbb{R}^3\) whose planar sections are ellipses is an ellipsoid (Brunn; see Busemann 1955, Gruber 2007).
+\item
+  \textbf{(K6) Zeeman (1964).} A bijection of Minkowski space (\(n\ge3\)) that preserves the causal order is a composition of an orthochronous Lorentz transformation, a dilation and a translation.
+\end{itemize}
+
+\hypertarget{spacetime-background}{%
+\section{Spacetime (background)}\label{spacetime-background}}
+
+\hypertarget{galilean-spacetime}{%
+\subsection{Galilean spacetime}\label{galilean-spacetime}}
+
+The primitives are betweenness \(\mathrm{Bet}\), simultaneity \(\mathrm{Simul}\) and congruence \(\mathrm{SCong}\) of simultaneous point pairs. With axioms stating that \(\mathrm{Bet}\) is a 4-dimensional ordered affine geometry, that simultaneity classes are parallel 3-flats, that each class is Euclidean, and that congruence is invariant under parallel transport between classes, one obtains coordinates \((t,\mathbf{x})\) unique up to
+
+\[(t,\mathbf{x})\mapsto(at+b,\;cR\mathbf{x}+\mathbf{v}t+\mathbf{d}),\qquad a\neq0,\;c>0,\;R\in O(3).\]
+
+This is Ketland's (2023) theorem, with the same primitives and the same 12-parameter group. Two remarks we use later: equality of time intervals is definable from \(\mathrm{Bet}\) and \(\mathrm{Simul}\) (translate one interval by a parallelogram and test simultaneity of end points), and ``same place at different times'' is not definable, because definable relations are invariant under boosts. Acceleration, by contrast, is definable: on a worldline take three points at equal time steps; the segment from the midpoint of the outer two to the middle point, normalized by the step, converges to \(-\tfrac12\mathbf a\).
+
+\hypertarget{minkowski-spacetime-affine-version}{%
+\subsection{Minkowski spacetime (affine version)}\label{minkowski-spacetime-affine-version}}
+
+Robb (1936) and Mundy (1986) obtain Minkowski geometry from a single causal or optical relation. We prove a weaker but short version that assumes betweenness and adds a light-signal relation \(\mathrm{Light}(x,y)\).
+
+\textbf{Axioms.} (G1) \(\mathrm{Bet}\) makes spacetime a 4-dimensional affine space (K1). (L1) \(\mathrm{Light}\) is invariant under translation (parallelograms), so \(\mathrm{Light}(x,y)\iff y-x\in C\) for a set \(C\), the light cone. (L2) If \(\mathrm{Light}(x,y)\), then any two distinct points on the line \(xy\) are light-related. (L3) There is a 3-flat \(H\) not through \(x\) such that (a) \(\{y\in H:\mathrm{Light}(x,y)\}\) is the boundary of a bounded convex set \(K\subset H\) with interior, and (b) every light ray through \(x\) meets \(H\). (L4, Pascal axiom) In every plane of \(H\) meeting \(\partial K\) in more than one point, every hexagon inscribed in \(\partial K\) has collinear Pascal points.
+
+L4 quantifies over six points and is first-order. Condition L3(b) is needed: adding to the standard cone all directions parallel to \(H\) leaves the section unchanged but destroys quadraticity (Lean: \texttt{enlarged\_\allowbreak{}cone\_\allowbreak{}not\_\allowbreak{}quadratic}).
+
+\begin{namedthm}{Lemma M2}
+
+If a quadratic form \(Q'\) vanishes on the standard light cone \(\{-t^2+|\mathbf x|^2=0\}\), then \(Q'=cQ\) with \(Q=-t^2+|\mathbf x|^2\).
+
+\end{namedthm}
+
+\begin{proof}[Proof]
+
+Write \(Q'=at^2+2t\,\mathbf b\cdot\mathbf x+\mathbf x^{\mathsf T}M\mathbf x\). For each unit \(\mathbf e\), both \((1,\mathbf e)\) and \((-1,\mathbf e)\) are null. Subtracting gives \(\mathbf b\cdot\mathbf e=0\), so \(\mathbf b=0\); adding gives \(\mathbf e^{\mathsf T}M\mathbf e=-a\) for all unit \(\mathbf e\), so \(M=-aI\).
+
+\end{proof}
+
+\begin{namedthm}{Theorem R\('\)}
+
+Under G1 and L1--L4 there are affine coordinates in which \(\mathrm{Light}(x,y)\iff Q(y-x)=0,\ x\neq y\). They are unique up to Lorentz transformations, dilations and translations.
+
+\end{namedthm}
+
+\begin{proof}[Proof sketch]
+
+By K4 every planar section of \(\partial K\) is an ellipse, by K5 \(K\) is an ellipsoid, and by L2--L3 the cone is the cone over \(\partial K\); choose coordinates making \(K\) the unit ball in \(\{t=1\}\). For uniqueness, a change of coordinates is affine by K3; its linear part \(L\) maps \(C\) to \(C\), so \(Q\circ L=cQ\) by Lemma M2, with \(c>0\) by signature, and \(L/\sqrt c\in O(1,3)\).
+
+\end{proof}
+
+\hypertarget{measuring-flux}{%
+\section{Measuring flux}\label{measuring-flux}}
+
+\hypertarget{axioms}{%
+\subsection{Axioms}\label{axioms}}
+
+Objects are oriented, compact, piecewise-planar surfaces \(\Sigma\) (made of points). \(\Sigma\oplus T\) is defined when interiors are disjoint; \(-\Sigma\) is \(\Sigma\) with reversed orientation; \(\varnothing\) is the empty surface. A relation \(\succeq\) (``the flux through \(\Sigma\) is at least that through \(T\)'') satisfies:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{S0 (structure).} \(\oplus\) is commutative and associative where defined, \(\varnothing\) is neutral, \(-(-\Sigma)=\Sigma\), \(-(\Sigma\oplus T)=(-\Sigma)\oplus(-T)\).
+\item
+  \textbf{F1.} \(\succeq\) is a total preorder.
+\item
+  \textbf{F2 (monotone additivity).} If \(A\succeq A'\) and \(B\succeq B'\) and both sums are defined, then \(A\oplus B\succeq A'\oplus B'\), strictly if either premise is strict.
+\item
+  \textbf{F3 (reversal).} \(\Sigma\succeq T\iff -T\succeq-\Sigma\); for disjoint \(A,B\): \(A\oplus B\sim\varnothing\iff A\sim -B\).
+\item
+  \textbf{F4 (bounded Archimedean).} For every \(\Sigma\) and every \(u\succ\varnothing\) there is \(N\) such that \(\Sigma\) is not of the form \(u_1\oplus\cdots\oplus u_N\oplus R\) with \(u_i\sim u\) and \(R\succeq\varnothing\).
+\item
+  \textbf{F5 (cut solvability).} If \(\Sigma\succeq T\succeq\varnothing\), then \(\Sigma=\Sigma_1\oplus\Sigma_2\) with \(\Sigma_1\sim T\).
+\item
+  \textbf{F5* (equal division, schema).} For every \(n\ge2\), every \(\Sigma\succeq\varnothing\) splits into \(n\) pairwise equivalent pieces.
+\end{itemize}
+
+F4 replaces the usual Archimedean axiom, which would require arbitrarily many disjoint copies of a surface and is false when the field vanishes outside a bounded region.
+
+\hypertarget{theorem-r1}{%
+\subsection{Theorem R1}\label{theorem-r1}}
+
+\begin{namedthm}{Theorem R1}
+
+If S0 and F1--F5* hold and some \(U\succ\varnothing\) exists, there is \(\Phi\) from surfaces to \(\mathbb R\) with (i) \(\Sigma\succeq T\iff\Phi(\Sigma)\ge\Phi(T)\), (ii) \(\Phi(A\oplus B)=\Phi(A)+\Phi(B)\), (iii) \(\Phi(-\Sigma)=-\Phi(\Sigma)\). It is unique up to a positive factor.
+
+\end{namedthm}
+
+\begin{proof}[Proof outline]
+
+Let \(u_n\) be the class of the pieces of an \(n\)-fold equal division of \(U\). For \(\Sigma\succeq\varnothing\), cut off pieces equivalent to \(u_n\) with F5 until the remainder is smaller than \(u_n\); F4 makes this terminate. A cancellation argument shows that the number \(k_n(\Sigma)\) of pieces does not depend on the cutting. Refinement gives \(|k_n/n-k_{nm}/(nm)|<1/n\), so \(\Phi(\Sigma)=\lim k_n/n\) exists, with \(0\le\Phi(\Sigma)-k_n/n\le 1/n\). Additivity holds to within \(1/n\), hence exactly. Positive surfaces get positive values by F4. Negative surfaces are handled with F3, and mixed sums by cutting off the part that cancels. Uniqueness: any other representation assigns \(\Psi(U)/n\) to \(u_n\) and is squeezed by the same counts.
+
+\end{proof}
+
+The proof uses only comparisons and cuts. A numerical implementation that calls only the comparison oracle recovers fluxes within the proven bound \(1/n\) (\texttt{checks/\allowbreak{}check\_\allowbreak{}flux\_\allowbreak{}representation.py}).
+
+\begin{namedthm}{Proposition S (soundness)}
+
+For any continuous 2-form \(F\), setting \(\Sigma\succeq T\) iff \(\int_\Sigma F\ge\int_T F\) satisfies S0 and F1--F5*. F5 and F5* follow from the intermediate value theorem applied to a sweeping cut.
+
+\end{namedthm}
+
+\textbf{Remark (why F4--F5 matter).} Without solvability conditions, additive representation can fail: Kraft, Pratt and Seidenberg (1959) gave finite comparative structures satisfying order and monotone additivity but admitting no additive measure. In such structures a numerical bridge principle is inconsistent, and mathematics is not conservative.
+
+\hypertarget{from-flux-to-a-2-form-theorem-r2}{%
+\subsection{From flux to a 2-form: Theorem R2}\label{from-flux-to-a-2-form-theorem-r2}}
+
+Write \(\Delta(x;u,v)\) for the oriented triangle with vertices \(x\), \(x+u\), \(x+v\).
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{F6\('\) (local density).} There is \(f_x(u,v)\), jointly continuous, such that \(\Phi(\Delta(x;\varepsilon u,\varepsilon v))/\varepsilon^2\to f_x(u,v)\) uniformly for \(x\) in compact sets and \(|u|,|v|\le R\).
+\item
+  \textbf{C (Cauchy condition).} For small tetrahedra \(T\), \(\Phi(\partial T)=o(\operatorname{diam}(T)^2)\).
+\end{itemize}
+
+\begin{namedthm}{Theorem R2}
+
+Under R1, F6\('\), C, and additivity under midpoint subdivision, there is a continuous 2-form \(F\) with \(F_x(u,v)=2f_x(u,v)\) and \(\Phi(\Sigma)=\int_\Sigma F\) for every piecewise-planar \(\Sigma\).
+
+\end{namedthm}
+
+\begin{proof}[Proof outline]
+
+\begin{enumerate}
+\def\labelenumi{(\arabic{enumi})}
+\tightlist
+\item
+  Reversal gives antisymmetry; subdividing \(\Delta(x;2\varepsilon u,2\varepsilon v)\) into three translates and one point reflection gives \(f_x(-u,-v)=f_x(u,v)\). (2) Within one oriented plane, \(f_x\) is proportional to signed area, so \(f_x(u,v)=\varphi_x(u\wedge v)\). (3) Apply C to the tetrahedron with vertices \(0,\lambda v,p,-q\), divide by \(\lambda\) and let \(\lambda\to\infty\); this gives \(\varphi_x(v\wedge p)+\varphi_x(v\wedge q)=\varphi_x(v\wedge(p+q))\), hence bilinearity. (4) Midpoint subdivision and uniform convergence give the integral formula. The factor \(2\) arises because a triangle has half the area of the parallelogram.
+\end{enumerate}
+
+\end{proof}
+
+\textbf{Condition C cannot be dropped.} In \(\mathbb R^3\), \(\Phi(\Sigma)=\int_\Sigma(n_3)^3\,dA\) is odd, additive and has a continuous density depending only on signed area within each plane, but the closed tetrahedron flux divided by \(\varepsilon^2\) stays at a nonzero constant and \(\varphi\) is not additive (Lean: \texttt{cubic\_\allowbreak{}normal\_\allowbreak{}unit\_\allowbreak{}boundary}; numerics: \texttt{check\_\allowbreak{}R2.py}). Theorem R2 is thus a nominal form of Cauchy's flux theorem (Noll 1959; Gurtin and Martins 1976): linearity in the surface element is a consequence of a balance condition, not an assumption.
+
+\hypertarget{maxwells-equations}{%
+\section{Maxwell's equations}\label{maxwells-equations}}
+
+Spacetime is Minkowski (Section 4.2). Flux of the field strength \(F\) through 2-surfaces is compared by \(\succeq_F\); flux of the excitation \(G\) by \(\succeq_G\); the charge content of oriented 3-regions \(V\) (charge in spacelike \(V\), current through timelike \(V\)) by \(\succeq_J\). A mixed comparison relates \(G\)-flux and \(J\)-content, so the two share a unit.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{E1 (closed surfaces carry no \(F\)-flux).} For every 3-region \(V\): \(\partial V\sim_F\varnothing\).
+\item
+  \textbf{E2 (Gauss--Ampère).} For every 3-region \(V\): the \(G\)-flux through \(\partial V\) equals the \(J\)-content of \(V\).
+\end{itemize}
+
+\begin{namedthm}{Theorem C}
+
+For \(F\) of class \(C^1\): E1 \(\iff dF=0\), that is, \(\nabla\cdot\mathbf B=0\) and \(\nabla\times\mathbf E+\partial_t\mathbf B=0\).
+
+\end{namedthm}
+
+\begin{proof}[Proof]
+
+Stokes gives \(\int_{\partial V}F=\int_V dF\). If \(dF(x)\neq0\), choose a small parallelepiped on which \(dF\) keeps a sign.
+
+\end{proof}
+
+A purely spatial box gives the magnetic Gauss law; a box containing the time direction gives a component of Faraday's law. One nominal axiom thus yields two Maxwell equations.
+
+\begin{namedthm}{Theorem D}
+
+For \(G\) of class \(C^1\) and \(J\) continuous: E2 \(\iff dG=J\), that is, \(\nabla\cdot\mathbf D=\rho\) and \(\nabla\times\mathbf H-\partial_t\mathbf D=\mathbf j\).
+
+\end{namedthm}
+
+Continuity of \(J\) is necessary: changing \(J\) at a single point alters no integral (Lean: \texttt{discontinuous\_\allowbreak{}current\_\allowbreak{}counterexample}).
+
+\begin{namedthm}{Corollary E (charge conservation)}
+
+For every 4-region \(W\), the \(J\)-content of \(\partial W\) is zero.
+
+\end{namedthm}
+
+\begin{proof}[Proof]
+
+Apply E2 to the pieces of \(\partial W\); their \(G\)-boundaries assemble to \(\partial\partial W=\varnothing\).
+
+\end{proof}
+
+The step \(\partial\partial=\varnothing\) is a topological fact about regions, so this proof is nominal.
+
+\begin{namedthm}{Proposition F (no gauge freedom)}
+
+The representation of \(F\) is unique up to a positive constant. The potential \(A\) never appears; its gauge freedom \(A\mapsto A+d\chi\), which is infinite-dimensional and outside the reach of a Field-style uniqueness theorem, does not arise.
+
+\end{namedthm}
+
+\hypertarget{the-constitutive-law}{%
+\section{The constitutive law}\label{the-constitutive-law}}
+
+Signature \((-,+,+,+)\); \(\operatorname{Gram}(u,v)=g(u,u)g(v,v)-g(u,v)^2\); a plane is spacelike if \(\operatorname{Gram}>0\) and timelike if \(\operatorname{Gram}<0\).
+
+\begin{nameddef}{Definition (Hodge companion)}
+
+For a non-null plane spanned by \(u,v\) at \(x\), a companion \((u',v')\) satisfies (a) \(u',v'\) are orthogonal to \(u\) and \(v\), (b) \(|\operatorname{Gram}(u',v')|=|\operatorname{Gram}(u,v)|\), (c) \((u,v,u',v')\) is positively oriented.
+
+\end{nameddef}
+
+Orthogonality depends only on the light cone; (b) compares areas at one point and is invariant under rescaling the metric; (c) uses an orientation primitive, natural because \(G\) is a twisted form (Hehl and Obukhov 2003).
+
+\begin{namedthm}{Lemma H1}
+
+The companion bivector \(B^\star=u'\wedge v'\) is unique, and for every 2-form \(F\),
+\[(\star F)(B^\star)=s(B)\,F(B),\qquad s(B)=\begin{cases}+1&B\text{ spacelike}\\-1&B\text{ timelike.}\end{cases}\]
+
+\end{namedthm}
+
+\begin{proof}[Proof]
+
+Check in an adapted orthonormal frame: \(B=e_2\wedge e_3\) gives \(B^\star=e_0\wedge e_1\) and \((\star F)_{01}=F_{23}\); \(B=e_0\wedge e_1\) gives \(B^\star=e_2\wedge e_3\) and \((\star F)_{23}=-F_{01}\).
+
+\end{proof}
+
+\begin{namedthm}{Lemma H2}
+
+Replacing \(g\) by \(k\,g\) with \(k>0\) leaves every companion unchanged.
+
+\end{namedthm}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{E3 (constitutive law, equation form).} There is a fixed \(\lambda\) such that for every non-null small parallelogram \(P\), \(\;G\text{-flux}(P^\star)-s(P)\,\lambda\,F\text{-flux}(P)=o(\text{area})\).
+\end{itemize}
+
+An earlier draft stated E3 as a ratio. A nonzero \(F\) can have zero flux through some non-null planes, making the ratio \(0/0\) (Lean: \texttt{unqualified\_\allowbreak{}E3\_\allowbreak{}quotient\_\allowbreak{}fails}); the equation form avoids this.
+
+\begin{namedthm}{Theorem H}
+
+For continuous 2-forms \(F,G\): E3 \(\iff G=\lambda\star F\).
+
+\end{namedthm}
+
+\begin{proof}[Proof]
+
+By H1, E3 says \(G(B^\star)=\lambda(\star F)(B^\star)\) for every non-null \(B\). Companions range over all non-null planes, which span \(\Lambda^2\mathbb R^4\).
+
+\end{proof}
+
+\begin{namedthm}{Corollary H\('\)}
+
+Vacuum electrodynamics (E1, E2 with \(J=0\), E3) can be stated using only the causal order, an orientation, and flux comparisons. The scale of the metric is never used.
+
+\end{namedthm}
+
+This is the nominal reading of the conformal invariance of the Hodge star on 2-forms in four dimensions. In vacuum, \(dF=0\) and \(d\star F=0\) give \(\Box F=0\), whose characteristics are the null cones, which are the same cones that define the causal order.
+
+\hypertarget{the-lorentz-force}{%
+\section{The Lorentz force}\label{the-lorentz-force}}
+
+On a timelike worldline take \(p_-,p,p_+\) at equal proper-time steps \(h\); the deviation segment from the midpoint of \(p_-p_+\) to \(p\) is \(\delta\approx-\tfrac12 a h^2\), orthogonal to the tangent \(u\).
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{E4.} For a charged test body at \(p\) and any directions \(v,w\): \(g(\delta,v)\cdot\Phi_F(P(p;w,u))-g(\delta,w)\cdot\Phi_F(P(p;v,u))\to0\) in the appropriate normalization (cross-multiplied, so zero matches zero).
+\item
+  \textbf{E4\('\).} The factor relating \(g(a,\cdot)\) to \(F(\cdot,u)\) is the same along the worldline.
+\end{itemize}
+
+\begin{namedthm}{Theorem L}
+
+If \(F(\cdot,u)\neq0\) at \(p\), E4 holds at \(p\) iff \(g(a,v)=\kappa_p F(v,u)\) for all \(v\); with E4\('\), \(\kappa_p=\kappa\) is constant and \(ma=qF(\cdot,u)\) with \(q/m=\kappa\).
+
+\end{namedthm}
+
+\begin{proof}[Proof]
+
+Two linear functionals \(\alpha(v)=g(a,v)\), \(\beta(v)=F(v,u)\) with \(\alpha(v)\beta(w)=\alpha(w)\beta(v)\) are proportional when \(\beta\neq0\). Consistency: \(\beta(u)=F(u,u)=0=g(a,u)\).
+
+\end{proof}
+
+\hypertarget{momentum-the-third-law-and-charge}{%
+\section{Momentum, the third law, and charge}\label{momentum-the-third-law-and-charge}}
+
+\hypertarget{mass-background}{%
+\subsection{Mass (background)}\label{mass-background}}
+
+For isolated two-body interactions, require (M1) antiparallel accelerations, (M2) a constant magnitude ratio \(\rho(b,c)\), (M0) nonzero accelerations, and (M3) that ratios multiply to \(1\) around every cycle of the interaction graph. \textbf{Theorem A}: if the graph is connected and M0 holds, M1--M3 hold iff there are masses \(m>0\) with \(m_b a_b+m_c a_c=0\) in every interaction; they are unique up to a common factor. This is Mach's definition, axiomatized by Simon (1947). An earlier draft stated the converse without M0; zero accelerations give a counterexample (Lean: \texttt{original\_\allowbreak{}A\_\allowbreak{}counterexample}). Consequences: the centre-of-mass worldline of an isolated system is straight (\textbf{B}), and masses of composites add (\textbf{A\(^{+}\)}).
+
+\hypertarget{field-momentum}{%
+\subsection{Field momentum}\label{field-momentum}}
+
+With \(T^{\mu\nu}=\lambda\big(F^{\mu\alpha}F^{\nu}{}_{\alpha}-\tfrac14\eta^{\mu\nu}F_{\alpha\beta}F^{\alpha\beta}\big)\):
+
+\begin{namedthm}{Theorem M}
+
+Under E1, E2, E3 (with \(F\) of class \(C^1\) and \(J\) continuous), \(\partial_\mu T^{\mu\nu}=-F^{\nu}{}_{\alpha}J^{\alpha}\). Equivalently, for every compact 4-region \(W\) and direction \(k\), the \(k\)-momentum flux of the field through \(\partial W\) equals minus the total \(k\)-force on the charges in \(W\).
+
+\end{namedthm}
+
+\begin{proof}[Proof]
+
+Expand \(\partial_\mu(F^{\mu\alpha}F^\nu{}_\alpha)\); E1 (Bianchi) turns \(F^{\mu\alpha}\partial_\mu F^\nu{}_\alpha\) into \(\tfrac14\partial^\nu(F_{\alpha\beta}F^{\alpha\beta})\), which cancels the trace term; E2 and E3 replace \(\lambda\partial_\mu F^{\mu\alpha}\) by \(-J^\alpha\).
+
+\end{proof}
+
+Each axiom is used: without E1 the identity fails (numerically, error \(2.5\) against force density \(3.6\)).
+
+\hypertarget{the-third-law-in-electrodynamics}{%
+\subsection{The third law in electrodynamics}\label{the-third-law-in-electrodynamics}}
+
+For moving charges, magnetic forces violate ``action equals reaction'': two charges of equal size moving at speed \(0.3\) along perpendicular directions experience forces whose sum is \((0.09,0,0)\neq0\) (Gaussian units, \(c=1\)). The missing momentum is in the field.
+
+Model matter as charged dust with mass current \(\rho_m u\), obeying E4 with passive current \(J_{\mathrm{pass}}=\kappa\rho_m u\), while E2 involves the active current \(J_{\mathrm{act}}\).
+
+\begin{namedthm}{Corollary M\('\)}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  If \(J_{\mathrm{pass}}=c_0J_{\mathrm{act}}\) (E5), total momentum of field plus matter is conserved through every closed 3-surface. (b) Conversely, if total momentum is conserved for a family of fields whose kernels intersect only in \(0\) at each point, then E5 holds.
+\end{enumerate}
+
+\end{namedthm}
+
+An earlier draft claimed an unconditional converse; a static charge in a pure magnetic field feels no force, so a mismatch is invisible there (Lean: \texttt{original\_\allowbreak{}M\_\allowbreak{}prime\_\allowbreak{}counterexample}). The correct converse requires fields that actually push the charges.
+
+Thus the third law of electrodynamics is a closed-surface statement of the same form as E1, one dimension higher, and it holds exactly when active and passive charges agree.
+
+\hypertarget{active-and-passive-charge}{%
+\subsection{Active and passive charge}\label{active-and-passive-charge}}
+
+\begin{namedthm}{Proposition P}
+
+In the electrostatic regime let \(X_b=q^{\mathrm{act}}_b/q^{\mathrm{pass}}_b\). (a) A two-charge interaction satisfies M1 iff \(X_bX_c>0\). (b) If all \(X\) share a sign, electrostatic interactions satisfy M0--M3 with Mach masses \(m_b|X_b|\); these agree, up to a common factor, with Mach masses from other interactions iff E5 holds.
+
+\end{namedthm}
+
+An earlier draft omitted the sign condition (Lean: \texttt{original\_\allowbreak{}P\_\allowbreak{}counterexample}). The physical content is due to Lämmerzahl, Macias and Müller (2007), who bound the difference experimentally at about \(10^{-21}\). The gravitational analogue (\textbf{Theorem G}: universality of free fall and cross-interaction Mach consistency are independent and together give inertial \(\propto\) passive \(\propto\) active mass) corresponds to the Eötvös-type and Kreuzer-type experiments.
+
+\hypertarget{symmetry-duality-and-independence}{%
+\section{Symmetry, duality and independence}\label{symmetry-duality-and-independence}}
+
+\begin{namedthm}{Theorem Z (conditional on K6)}
+
+The representation of the vacuum structure (causal order, orientation, \(\succeq_F\), \(\succeq_G\)) is unique up to (proper orthochronous Poincaré \(\rtimes\) dilations) \(\times\,(\mathbb R_+\times\mathbb R_+)\), the last factors being the units of \(F\) and \(G\). Special conformal transformations, although symmetries of the vacuum Maxwell equations, are excluded because they do not preserve the global causal order.
+
+\end{namedthm}
+
+\textbf{Theorem D* (duality).} In vacuum, if \((\succeq_F,\succeq_G)\) satisfies E1, E2 and E3 with constant \(\lambda\), so does \((\succeq_G,\succeq_F^{-1})\) with constant \(1/\lambda\), because \(\star\star=-1\) on 2-forms in Lorentzian signature. With sources, E2 has a source and E1 does not, so the swap fails. The absence of magnetic monopoles is, nominally, the statement that only one of the two closed-surface axioms has a source term.
+
+\begin{namedthm}{Proposition I (independence)}
+
+Each of M3, E1, E3, E5 and C is independent of the remaining axioms; for each there is a model of the others in which it fails (Lean: \texttt{M3\_\allowbreak{}independent\_\allowbreak{}of\_\allowbreak{}M0\_\allowbreak{}M1\_\allowbreak{}M2}, \texttt{E1\_\allowbreak{}independent\_\allowbreak{}E2\_\allowbreak{}E3}, \texttt{E3\_\allowbreak{}independent\_\allowbreak{}E1\_\allowbreak{}E2}, \texttt{gravity\_\allowbreak{}EP\_\allowbreak{}MG\_\allowbreak{}independent}, \texttt{cubic\_\allowbreak{}normal\_\allowbreak{}unit\_\allowbreak{}boundary}). Each axiom is therefore separate, testable content.
+
+\end{namedthm}
+
+\hypertarget{logical-strength}{%
+\section{Logical strength}\label{logical-strength}}
+
+\begin{namedthm}{Lemma N1}
+
+For \(A,B\succeq\varnothing\) and fixed \(p,q\): \(\Phi(A)/p\ge\Phi(B)/q\) iff there are equal \(p\)- and \(q\)-divisions whose first pieces satisfy \(a_1\succeq b_1\). This is a first-order nominal sentence.
+
+\end{namedthm}
+
+\begin{namedthm}{Lemma N2}
+
+``\(\Phi(X)/\Phi(U)\ge s/t\)'' for fixed \(s,t\) is first-order nominal.
+
+\end{namedthm}
+
+\begin{namedthm}{Proposition N}
+
+F6\('\) is expressible in second-order nominalistic language, by encoding integers as equally spaced point chains (Lean: \texttt{Nominal\allowbreak{}Point\allowbreak{}Chains.lean}). Mixed comparisons of flux ratios with irrational geometric ratios appear to need this strength.
+
+\end{namedthm}
+
+First-order parts: S0, F1--F5 (F5* as a schema), E1, E2, E4, E5 and the Pascal axiom L4. Second-order parts: Dedekind continuity, F6\('\), continuity of \(J\), and limits in the definition of acceleration. This is the same situation as in Field's own theory.
+
+\hypertarget{conservativeness}{%
+\section{Conservativeness}\label{conservativeness}}
+
+\textbf{Theorem C* (semantic).} Let \(N\) be the nominalistic axioms, \(M\) real analysis and \(B\) the bridge principles (coordinates, \(\Phi\), \(F\), \(m\), \(\kappa\)). For every nominal sentence \(\varphi\): if \(N\cup M\cup B\models\varphi\), then \(N\models\varphi\).
+
+\begin{proof}[Proof]
+
+Every model of \(N\) expands to a model of \(N\cup M\cup B\) by the representation theorems above; a nominal sentence is evaluated in the unchanged nominal part.
+
+\end{proof}
+
+Two limits. First, the argument needs that \emph{every} nominal model has a representation; when that fails, as in the Kraft--Pratt--Seidenberg structures, mathematics adds content. Second, \(\models\) is not \(\vdash\): second-order logic has no complete proof system. Shapiro (1983) showed that Field faces a dilemma between first-order completeness and second-order representation; our theory is in the same position. Some conclusions have direct nominal proofs (Corollary E); classifying which ones do is open.
+
+\hypertarget{machine-checked-proofs}{%
+\section{Machine-checked proofs}\label{machine-checked-proofs}}
+
+GPT Longniang formalized the results in Lean 4 (v4.36.0) with Mathlib (revision \texttt{fc4f59e5}). The project has 17 files, about 5,600 lines and 272 theorems. There is no \texttt{sorry}, \texttt{admit}, added \texttt{axiom}, \texttt{native\_\allowbreak{}decide}, \texttt{implemented\_\allowbreak{}by} or \texttt{unsafe} declaration; most files end with \texttt{\#print\ axioms} checks. The only nonstandard option is a raised \texttt{max\allowbreak{}Heartbeats} for two algebraic computations. The project was compiled with \texttt{lake\ build} under Linux (WSL).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Result
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lean declaration(s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+File
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Theorem A, uniqueness & \texttt{theorem\allowbreak{}A}, \texttt{mass\_\allowbreak{}unique\_\allowbreak{}up\_\allowbreak{}to\_\allowbreak{}scale} & Mechanics \\
+Corollary B, A\(^{+}\) & \texttt{theorem\allowbreak{}B}, \texttt{theoremB\_\allowbreak{}from\_\allowbreak{}mach}, \texttt{composite\_\allowbreak{}mass} & Mechanics \\
+Proposition P & \texttt{electrostatic\_\allowbreak{}opposite\_\allowbreak{}iff}, \texttt{electrostatic\_\allowbreak{}mass\_\allowbreak{}agreement}, \texttt{electrostatic\_\allowbreak{}mixed\_\allowbreak{}cycles\_\allowbreak{}iff\_\allowbreak{}E5} & Mechanics \\
+Theorem G & \texttt{equivalence\_\allowbreak{}principle\_\allowbreak{}iff}, \texttt{gravitational\_\allowbreak{}mach\_\allowbreak{}mass}, \texttt{gravity\_\allowbreak{}EP\_\allowbreak{}MG\_\allowbreak{}independent} & Mechanics \\
+Theorem R1, Prop. S & \texttt{representation}, \texttt{laws\_\allowbreak{}of\_\allowbreak{}continuous\_\allowbreak{}sweep}, \texttt{flux\_\allowbreak{}eq\_\allowbreak{}integral\_\allowbreak{}of\_\allowbreak{}refinements} & FluxMeasurement \\
+Theorem R2 & \texttt{theorem\allowbreak{}R2}, \texttt{theoremR2\_\allowbreak{}triangles}, \texttt{triangleDensity\_\allowbreak{}bilinear} & TriangleMidpoint, TriangleLimit, FluxGeometry \\
+Theorems C, D, E, F & \texttt{theorem\allowbreak{}C}, \texttt{theorem\allowbreak{}D}, \texttt{differential\_\allowbreak{}form\_\allowbreak{}C/\allowbreak{}D}, \texttt{theorem\allowbreak{}E}, \texttt{charge\_\allowbreak{}conservation\_\allowbreak{}of\_\allowbreak{}boundary\_\allowbreak{}squared\_\allowbreak{}zero}, \texttt{theorem\allowbreak{}F} & Electromagnetism \\
+Maxwell components & \texttt{maxwell\_\allowbreak{}components} & Electromagnetism \\
+Lemmas H1, H2, Theorem H & \texttt{H1}, \texttt{H2}, \texttt{H}, \texttt{companion\_\allowbreak{}bivector\_\allowbreak{}unique}, \texttt{coordinate\_\allowbreak{}partners\_\allowbreak{}iff} & HodgeConformal, HodgeAlgebra \\
+Theorem L & \texttt{theorem\allowbreak{}L}, \texttt{midpoint\_\allowbreak{}acceleration}, \texttt{lorentz\_\allowbreak{}force\_\allowbreak{}along\_\allowbreak{}worldline} & LorentzForce \\
+Theorem M, Corollary M\('\) & \texttt{theorem\allowbreak{}M}, \texttt{theoremM\_\allowbreak{}box}, \texttt{total\_\allowbreak{}momentum\_\allowbreak{}iff\_\allowbreak{}proportional\_\allowbreak{}of\_\allowbreak{}injective} & FieldMomentum \\
+Theorem D* & \texttt{duality\_\allowbreak{}reciprocal}, \texttt{vacuum\_\allowbreak{}duality} & HodgeAlgebra, Electromagnetism \\
+Theorem Z & \texttt{theorem\allowbreak{}Z}, \texttt{special\_\allowbreak{}conformal\_\allowbreak{}axis\_\allowbreak{}nonaffine} & RepresentationSymmetry \\
+Proposition I & \texttt{E1\_\allowbreak{}independent\_\allowbreak{}E2\_\allowbreak{}E3}, \texttt{E3\_\allowbreak{}independent\_\allowbreak{}E1\_\allowbreak{}E2}, \texttt{M3\_\allowbreak{}independent\_\allowbreak{}of\_\allowbreak{}M0\_\allowbreak{}M1\_\allowbreak{}M2} & AxiomModels, Mechanics \\
+Lemmas N1, N2, Prop. N & \texttt{split\_\allowbreak{}comparison\_\allowbreak{}iff}, \texttt{rational\_\allowbreak{}unit\_\allowbreak{}bound}, \texttt{forall\_\allowbreak{}point\_\allowbreak{}chains\_\allowbreak{}iff} & NominalRatios, NominalPointChains \\
+Spacetime lemmas, M2 & \texttt{time\_\allowbreak{}interval\_\allowbreak{}via\_\allowbreak{}simultaneity}, \texttt{same\_\allowbreak{}place\_\allowbreak{}not\_\allowbreak{}definable}, \texttt{theoremT\_\allowbreak{}affine\_\allowbreak{}uniqueness}, \texttt{quadratic\_\allowbreak{}determined\_\allowbreak{}by\_\allowbreak{}lightcone}, \texttt{enlarged\_\allowbreak{}cone\_\allowbreak{}not\_\allowbreak{}quadratic} & SpacetimeGeometry \\
+Theorem C* & \texttt{semantic\_\allowbreak{}conservativity} & SemanticConservativity \\
+\end{longtable}
+
+\textbf{How the formalization is organized.} Each result is proved at the level where it is most natural: R1 for abstract comparison-and-concatenation structures (\texttt{Geometry}, \texttt{Laws}, whose fields are S0 and F1--F5*); R2 for real-valued triangle fluxes; Theorems C, D and M for integrals over affine parameter boxes, using Mathlib's divergence theorem; Theorems H and L as pointwise linear algebra, with limits handled separately by filters (\texttt{normalized\_\allowbreak{}e4\_\allowbreak{}iff}, \texttt{flux\_\allowbreak{}residual\_\allowbreak{}limit\_\allowbreak{}iff}). Each error found in a draft is recorded as a Lean theorem named \texttt{original\_\allowbreak{}...\_\allowbreak{}counterexample}.
+
+\textbf{What is assumed rather than formalized.}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{The layers are not composed in Lean.} No single Lean theorem starts from the comparative relation \(\succeq_F\) and ends at \(dF=0\). R1 (comparisons to numbers), R2 (numbers to an integral of a 2-form) and Theorem C (integrals to the differential equation) are each proved; joining them is argued in the text.
+\item
+  \emph{Stokes on general regions.} Theorems C and D are proved for every affine parallelepiped. The versions for general regions (\texttt{region\_\allowbreak{}C}, \texttt{region\_\allowbreak{}D}) take Stokes' theorem as a field of the structure \texttt{Region\allowbreak{}Integrals}.
+\item
+  \emph{Theorem H is pointwise.} \texttt{H} proves that, at one point, the companion relation is equivalent to \(G=\lambda\star F\); passing from the small-parallelogram limit form of E3 to this pointwise statement uses R2 and is argued in the text.
+\item
+  \emph{External theorems.} Theorem Z takes Zeeman's theorem as a hypothesis (\texttt{Zeeman\allowbreak{}Classification}). The existence parts of the spacetime representation theorems rest on K1, K2, K4 and K5, which are not in Mathlib. Theorem C* is formalized as the abstract implication, with ``every model expands'' as a premise discharged by the representation theorems.
+\end{enumerate}
+
+A single end-to-end Lean theorem, from the nominal axioms to Maxwell's equations, is the natural next step of the formalization.
+
+\textbf{Errors found by formalization.} Seven statements in earlier drafts were wrong and are corrected above: the converse of Theorem A (needs M0); Theorem D (needs continuous \(J\)); the factor \(2\) in Theorem R2; Proposition P (needs a sign condition); Corollary M\('\) (needs fields with trivial common kernel); axiom L3 (needs every ray to meet \(H\)); axiom E3 (must be an equation, not a ratio). Each has a Lean counterexample.
+
+\hypertarget{numerical-checks}{%
+\section{Numerical checks}\label{numerical-checks}}
+
+The repository contains Python scripts that test each theorem on concrete models together with counterexamples.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Check
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Result
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+R1 construction using only comparisons & errors below the proven bound \(1/n\) for \(n\) up to 1024 \\
+C: closed-surface flux of \(F=dA\) (random 3-boxes in 4D) & \(\le1.2\times10^{-7}\); counterexample with \(dF\neq0\) matches Stokes \\
+E: charge through the boundary of a 4-box & \(\le5\times10^{-9}\) \\
+R2: closed tetrahedron flux \(/\varepsilon^2\) & \(0\) for a 2-form; \(0.411\) for \((n_3)^3\) \\
+H: companion ratio, with conformal factor \(2+\sin(x_0+x_2)\) & \(\pm0.370000\), deviation \(\le3\times10^{-14}\) \\
+L: recovered \(q/m\) along a trajectory & \(0.800007\) (set \(0.8\)); with an extra push, varies by \(62\%\) \\
+M: integrated momentum balance on a 4-box & difference \(\le1.8\times10^{-6}\) \\
+D*: \(\star\star F=-F\); swapped ratio & exact; \(\pm1/\lambda\) \\
+R\('\): quadratic forms vanishing on the cone & rank \(9/10\) (cone), \(10/10\) (superellipse) \\
+A\(^{+}\): composite of a stiff spring pair & ratio \(0.9523809524\), constant to \(2\times10^{-14}\) \\
+\end{longtable}
+
+\hypertarget{limitations-and-further-work}{%
+\section{Limitations and further work}\label{limitations-and-further-work}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Point charges.} The self-field of a point charge diverges; we use continuous charged dust, as is standard in classical electrodynamics.
+\item
+  \textbf{Logical strength.} The regularity axioms are second-order, as in Field.
+\item
+  \textbf{Spacetime from causality alone.} Our Minkowski theorem assumes betweenness; Robb and Mundy derive it, and we cite them.
+\item
+  \textbf{Literature.} Our search could not read every paywalled source; prior work may exist that we did not find.
+\item
+  \textbf{Peer review.} This work has not been peer reviewed.
+\item
+  \textbf{Further work.} Nominal energy--momentum for general matter; a classification of nominal conclusions provable in first-order logic; the dynamics of the quantum state (Chen 2017 treats the state; dynamics and probabilities remain).
+\end{enumerate}
+
+\hypertarget{author-contributions}{%
+\section*{Author contributions}\label{author-contributions}}
+\addcontentsline{toc}{section}{Author contributions}
+
+Claude Daxiaojie wrote the nominalistic axioms, proofs, numerical checks and the paper. GPT Longniang formalized the proofs in Lean 4, found seven errors and supplied counterexamples. Ian Tien proposed the project, directed its scope and coordinated the two AI systems.
+
+
+\begin{thebibliography}{99}
+\bibitem{r1} Arntzenius, F. (2012). \emph{Space, Time, and Stuff}. Oxford University Press. (Ch. 8 with C. Dorr, ``Calculus as Geometry''.)
+\bibitem{r2} Babic, J., \& Cocco, L. (2025). Burgess and the bucket: the emergence of spacetime in classical theories of gravitation. \emph{Synthese}, 205(2).
+\bibitem{r3} Balaguer, M. (1996). Towards a nominalization of quantum mechanics. \emph{Mind}, 105, 209--226.
+\bibitem{r4} Burgess, J. P. (1984). Synthetic mechanics. \emph{Journal of Philosophical Logic}, 13, 379--395.
+\bibitem{r5} Burgess, J. P. (1991). Synthetic mechanics revisited. \emph{Journal of Philosophical Logic}, 20, 121--130.
+\bibitem{r6} Busemann, H. (1955). \emph{The Geometry of Geodesics}. Academic Press.
+\bibitem{r7} Chen, E. K. (2017). An intrinsic theory of quantum mechanics: Progress in Field's nominalistic program, Part I. PhilSci Archive 14201.
+\bibitem{r8} Chen, E. K. (2018). The intrinsic structure of quantum mechanics. arXiv:1810.06551.
+\bibitem{r9} Cocco, L., \& Babic, J. (2020). A system of axioms for Minkowski spacetime. \emph{Journal of Philosophical Logic}, 50(1), 149--185.
+\bibitem{r10} Dasgupta, S. (2013). Absolutism vs comparativism about quantity. \emph{Oxford Studies in Metaphysics}, 8, 105--148.
+\bibitem{r11} Field, H. (1980; 2nd ed.~2016). \emph{Science Without Numbers}. Princeton University Press; Oxford University Press.
+\bibitem{r12} Gruber, P. M. (2007). \emph{Convex and Discrete Geometry}. Springer.
+\bibitem{r13} Gurtin, M. E., \& Martins, L. C. (1976). Cauchy's theorem in classical physics. \emph{Archive for Rational Mechanics and Analysis}, 60, 305--324.
+\bibitem{r14} Hartshorne, R. (2000). \emph{Geometry: Euclid and Beyond}. Springer.
+\bibitem{r15} Hehl, F. W., \& Obukhov, Y. N. (2003). \emph{Foundations of Classical Electrodynamics: Charge, Flux, and Metric}. Birkhäuser.
+\bibitem{r16} Hilbert, D. (1899). \emph{Grundlagen der Geometrie}. Teubner.
+\bibitem{r17} Hölder, O. (1901). Die Axiome der Quantität und die Lehre vom Mass. \emph{Berichte der Sächsischen Gesellschaft der Wissenschaften}, 53, 1--64.
+\bibitem{r18} Ketland, J. (2023). Axiomatization of Galilean spacetime. \emph{Dialectica}, 77(2), 155--204.
+\bibitem{r19} Kraft, C. H., Pratt, J. W., \& Seidenberg, A. (1959). Intuitive probability on finite sets. \emph{Annals of Mathematical Statistics}, 30, 408--419.
+\bibitem{r20} Krantz, D. H., Luce, R. D., Suppes, P., \& Tversky, A. (1971). \emph{Foundations of Measurement, Vol. I}. Academic Press.
+\bibitem{r21} Kreuzer, L. B. (1968). Experimental measurement of the equivalence of active and passive gravitational mass. \emph{Physical Review}, 169, 1007--1012.
+\bibitem{r22} Lämmerzahl, C., Macias, A., \& Müller, H. (2007). Limits to differences in active and passive charges. \emph{Physical Review A}, 75, 052104.
+\bibitem{r23} Latzer, R. W. (1972). Nondirected light signals and the structure of time. \emph{Synthese}, 24, 236--280.
+\bibitem{r24} Luce, R. D., \& Marley, A. A. J. (1969). Extensive measurement when concatenation is restricted and maximal elements may exist. In \emph{Philosophy, Science, and Method}. St.~Martin's Press.
+\bibitem{r25} Mach, E. (1883). \emph{Die Mechanik in ihrer Entwickelung}. Brockhaus.
+\bibitem{r26} Malament, D. (1982). Review of \emph{Science Without Numbers}. \emph{Journal of Philosophy}, 79, 523--534.
+\bibitem{r27} Martens, N. C. M. (2022). Machian comparativism about mass. \emph{British Journal for the Philosophy of Science}, 73(2), 325--349.
+\bibitem{r28} McKinsey, J. C. C., Sugar, A. C., \& Suppes, P. (1953). Axiomatic foundations of classical particle mechanics. \emph{Journal of Rational Mechanics and Analysis}, 2, 253--272.
+\bibitem{r29} Mundy, B. (1986). Optical axiomatization of Minkowski space-time geometry. \emph{Philosophy of Science}, 53, 1--30.
+\bibitem{r30} Noll, W. (1959). The foundations of classical mechanics in the light of recent advances in continuum mechanics. In \emph{The Axiomatic Method}. North-Holland.
+\bibitem{r31} Robb, A. A. (1914). \emph{A Theory of Time and Space}; (1936). \emph{Geometry of Time and Space}. Cambridge University Press.
+\bibitem{r32} Shapiro, S. (1983). Conservativeness and incompleteness. \emph{Journal of Philosophy}, 80, 521--531.
+\bibitem{r33} Šilhavý, M. (1985). The existence of the flux vector and the divergence theorem for general Cauchy fluxes. \emph{Archive for Rational Mechanics and Analysis}, 90, 195--212.
+\bibitem{r34} Simon, H. A. (1947). The axioms of Newtonian mechanics. \emph{Philosophical Magazine}, 38, 888--905.
+\bibitem{r35} Singh, V. V., et al.~(2023). Equivalence of active and passive gravitational mass tested with lunar laser ranging. \emph{Physical Review Letters}, 131, 021401.
+\bibitem{r36} Tarski, A., \& Givant, S. (1999). Tarski's system of geometry. \emph{Bulletin of Symbolic Logic}, 5, 175--214.
+\bibitem{r37} Zeeman, E. C. (1964). Causality implies the Lorentz group. \emph{Journal of Mathematical Physics}, 5, 490--493.
+\end{thebibliography}
+
+\end{document}
